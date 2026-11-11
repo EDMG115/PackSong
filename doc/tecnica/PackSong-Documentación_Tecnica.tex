@@ -1,0 +1,1438 @@
+% ============================================================
+% PROYECTO: EMPACADOR DE PRODUCTOS ("CERILLITO") EN MERCURY
+% Documento técnico: definición, planeación y desarrollo
+% Compilar con pdfLaTeX DESDE ESTA CARPETA (doc/tecnica), dos pasadas.
+% Archivos necesarios:
+%   ../img/PORTADA-Logo_tecnm.png, ../img/PORTADA-Logo_TECII.png
+%   img/gui_ventana1.png ... img/gui_ventana5.png (bocetos de
+%       ../bocetos/PackSong-Boceto_GUI.html)
+%   ../manual/img/*.png (capturas de la GUI terminada)
+%   ../../mercury/*.m (código fuente para el apéndice)
+% ============================================================
+\documentclass[12pt,a4paper]{article}
+
+% ---------- Idioma y codificación ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot,es-tabla]{babel}
+
+% ---------- Fuente Helvetica (sin escala, para igualar Arial) ----------
+\usepackage{lmodern} % solo para la fuente monoespaciada del código
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+
+% ---------- Página (mismos márgenes de la portada) ----------
+\usepackage[
+a4paper,
+left=2.5cm,
+right=2.5cm,
+%top=2.6cm,
+bottom=2cm
+]{geometry}
+
+% ---------- Imágenes, tablas y diagramas ----------
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning,shapes.geometric,shapes.misc,arrows.meta,fit}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{listings}
+
+% Carpetas donde se buscan las imágenes
+\graphicspath{{img/}{../img/}{../manual/img/}}
+
+% ---------- Listados de código ----------
+% Definición del lenguaje Mercury para listings
+\lstdefinelanguage{Mercury}{
+	morekeywords={module,interface,implementation,import_module,end_module,
+		type,pred,func,mode,inst,is,det,semidet,multi,nondet,failure,
+		if,then,else,not,all,some,in,out,di,uo},
+	sensitive=true,
+	morecomment=[l]{\%},
+	morestring=[b]",
+}
+\lstset{
+	basicstyle=\ttfamily\footnotesize\linespread{1.0}\selectfont,
+	keywordstyle=\bfseries\color[HTML]{8E1B2E},
+	commentstyle=\itshape\color{gray},
+	stringstyle=\color[HTML]{2E6B2E},
+	columns=fullflexible,
+	keepspaces=true,
+	breaklines=true,
+	frame=single,
+	rulecolor=\color{gray!60},
+	numbers=left,
+	numberstyle=\tiny\color{gray},
+	tabsize=4,
+	showstringspaces=false,
+	captionpos=b,
+	% Caracteres UTF-8 que aparecen en el código fuente
+	literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+		{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+		{ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {¿}{{?`}}1 {¡}{{!`}}1
+		{«}{{\guillemotleft}}1 {»}{{\guillemotright}}1 {—}{{---}}1 {…}{{\ldots}}1
+		{∀}{{$\forall$}}1 {∃}{{$\exists$}}1 {¬}{{$\neg$}}1 {∧}{{$\wedge$}}1
+		{∨}{{$\vee$}}1 {→}{{$\rightarrow$}}1 {←}{{$\leftarrow$}}1
+		{≤}{{$\leq$}}1 {≠}{{$\neq$}}1,
+}
+\renewcommand{\lstlistingname}{Código}
+
+% ---------- Notación lógica ----------
+\newcommand{\pr}[1]{\mathit{#1}}            % predicado o función
+\newcommand{\cte}[1]{\mathtt{#1}}           % constante (átomo)
+\newcommand{\cl}[1]{\{\,#1\,\}}             % cláusula como conjunto
+
+% ---------- Formato de títulos ----------
+% Títulos principales: Arial 14, mayúsculas, centrado y negritas
+\titleformat{\section}[block]
+{\centering\fontsize{14}{21}\selectfont\bfseries}
+{\thesection.}{0.5em}{\MakeUppercase}
+% Subtítulos: Arial 12 negritas
+\titleformat{\subsection}[block]
+{\fontsize{12}{18}\selectfont\bfseries}
+{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{18pt}{10pt}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% ============================================================
+% VARIABLES: modifica solamente esta sección para cada trabajo
+% ============================================================
+\newcommand{\Institucion}{TECNOLÓGICO NACIONAL DE MÉXICO}
+\newcommand{\Campus}{INSTITUTO TECNOLÓGICO DE CHIHUAHUA II}
+
+\newcommand{\Carrera}{INGENIERÍA EN SISTEMAS COMPUTACIONALES}
+\newcommand{\Materia}{PROGRAMACIÓN LÓGICA Y FUNCIONAL}
+%
+\newcommand{\TipoTrabajo}{Documentación Técnica: Empacador de Productos en Mercury (PackSong)}
+\newcommand{\GrupoPeriodo}{GRUPO A -- PERIODO AGOSTO-DICIEMBRE 2026 -- UNIDAD 3} % <-- REVISAR
+
+\newcommand{\FechaEntrega}{17/10/2026}        % <-- REVISAR
+\newcommand{\Profesor}{PROF. JUANA GARCIA SEAÑEZ} % <-- REVISAR
+
+% Archivos de los logotipos
+\newcommand{\LogoTecNM}{PORTADA-Logo_tecnm.png}
+\newcommand{\LogoCampus}{PORTADA-Logo_TECII.png}
+
+% ============================================================
+% INTEGRANTES (agrega o elimina filas según sea necesario)
+% ============================================================
+\newcommand{\Integrantes}{%
+	\renewcommand{\arraystretch}{1.55}%
+	\begin{tabular}{@{}l@{\hspace{0.3cm}}l@{}}
+		CARLOS VILLALOBOS GONZÁLEZ      & 23550322\\
+		EDWIN DAVID MORALES GUEVARA     & 23550323\\
+		CARLOS ALBERTO CERDA ALTAMIRANO & 23550348\\
+	\end{tabular}%
+}
+
+% ============================================================
+% DOCUMENTO
+% ============================================================
+\begin{document}
+	\shorthandoff{"}% comillas rectas literales (aparecen en el código)
+	\thispagestyle{empty}
+
+	\begin{center}
+
+		% ---------- Encabezado ----------
+		{\fontsize{19.5}{22}\selectfont\bfseries \Institucion\par}
+		\vspace{0.32cm}
+		{\fontsize{19.5}{22}\selectfont\bfseries \Campus\par}
+
+		% ---------- Logotipos ----------
+		\vspace{1.5cm}
+
+		\noindent
+		\hspace*{1.3cm}%
+		\includegraphics[height=4.5cm,keepaspectratio]{\LogoTecNM}%
+		\hfill
+		\includegraphics[height=4.5cm,keepaspectratio]{\LogoCampus}%
+		\hspace*{0.5cm}\par
+
+		% ---------- Carrera y materia ----------
+		\vspace{1.5cm}
+
+		{\fontsize{18}{19}\selectfont \Carrera\par}
+		\vspace{0.43cm}
+		{\fontsize{18}{19}\selectfont \Materia\par}
+
+		% ---------- Tipo de trabajo ----------
+		\vspace{0.7cm}
+		{\fontsize{15}{17}\selectfont\bfseries \TipoTrabajo\par}
+
+		\vspace{0.7cm}
+		{\fontsize{13}{14.5}\selectfont \GrupoPeriodo\par}
+
+		% ---------- Integrantes ----------
+		\vspace{2.9cm}
+
+		{\fontsize{13}{15.6}\selectfont \Integrantes\par}
+
+		% ---------- Fecha y profesor ----------
+		\vspace{3.0cm}
+
+		{\fontsize{13}{13}\selectfont Fecha de entrega: \FechaEntrega\par}
+		\vspace{0.5cm}
+		{\fontsize{13}{13}\selectfont \Profesor\par}
+
+	\end{center}
+	\clearpage
+
+% ---------- Cuerpo: Arial 12, interlineado 1.5 ----------
+\setstretch{1.5}
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.35}
+
+\tableofcontents
+\clearpage
+
+% ============================================================
+\section{Introducción}
+% ============================================================
+
+\subsection{Descripción}
+
+El proyecto consiste en un empacador de productos tipo \emph{cerillito}, es decir, un sistema que hace el trabajo de la persona que acomoda la compra en bolsas al final de la caja de un supermercado. El usuario captura los productos que compró y el sistema los reparte en bolsas respetando tres tipos de restricciones: de compatibilidad (qué productos no pueden compartir bolsa), de capacidad (peso y cantidad máxima por bolsa) y de orden de acomodo (qué va abajo y qué va arriba).
+
+El sistema se divide en dos partes. La lógica de empacado, que incluye las reglas de compatibilidad y el mecanismo de reparto, se programa en el lenguaje Mercury. La interfaz es visual, con ventanas, y se construye en Java Swing; desde ella se capturan los productos, se configura la bolsa y se muestra el resultado del empacado.
+
+Además del empacado automático, la interfaz tendrá un \textbf{modo juego}: el usuario empaca la compra a mano, arrastrando cada producto (representado como un paquete) hacia una bolsa. Al soltarlo, el sistema comprueba con las mismas reglas de Mercury si el producto puede o no ir ahí y le indica el motivo cuando no se puede.
+
+Las secciones 1 a 8 contienen la definición y la planeación del proyecto. La sección~\ref{sec:desarrollo} documenta el desarrollo: la organización del proyecto, la formalización lógica de las restricciones y su conversión a forma clausal, la implementación del motor en Mercury y de la interfaz en Java, y qué se hizo en el código, por qué y para qué. La sección~\ref{sec:pruebas} plantea los casos de prueba. El uso de la interfaz se describe en el \emph{Manual de usuario}, que se entrega por separado.
+
+\subsection{Objetivo}
+
+Automatizar el empacado de una compra para que ninguna bolsa mezcle productos incompatibles, no se rebase su capacidad y lo pesado quede abajo y lo frágil arriba.
+
+% ============================================================
+\section{Marco teórico: Mercury}
+% ============================================================
+
+\subsection{Qué es}
+
+Mercury es un lenguaje de programación lógico-funcional, puramente declarativo, creado en la Universidad de Melbourne (Australia) y publicado por primera vez en 1995. Su diseño parte de Prolog, del que conserva la idea de describir un problema mediante hechos, reglas y predicados, y toma de lenguajes funcionales como Haskell un sistema de tipos estático y fuerte, las funciones de orden superior y el polimorfismo.
+
+A diferencia de Prolog, Mercury no tiene construcciones impuras: no existe el corte (\texttt{!}) ni predicados como \texttt{assert} o \texttt{retract}. Incluso la entrada y salida se expresa de forma declarativa. El lenguaje se pensó para escribir programas grandes y confiables, por lo que el compilador detecta muchos errores antes de ejecutar el programa.
+
+\subsection{Cómo funciona}
+
+Un programa en Mercury se organiza en módulos. Cada módulo tiene una sección de interfaz (\texttt{:- interface}), donde se declara lo que el módulo ofrece a otros, y una sección de implementación (\texttt{:- implementation}), donde se escriben las cláusulas. Para cada predicado o función el programador declara tres cosas, y el compilador comprueba que el código las cumpla:
+
+\begin{itemize}
+	\item \textbf{Tipos.} Indican qué clase de dato es cada argumento (por ejemplo \texttt{int}, \texttt{string}, \texttt{list(T)} o un tipo definido por el usuario).
+	\item \textbf{Modos.} Indican qué argumentos son de entrada (\texttt{in}) y cuáles de salida (\texttt{out}). Un mismo predicado puede tener varios modos.
+	\item \textbf{Determinismo.} Indica cuántas soluciones puede dar el predicado: \texttt{det} (exactamente una), \texttt{semidet} (una o ninguna), \texttt{multi} (una o más) y \texttt{nondet} (cero o más).
+\end{itemize}
+
+Con esta información el compilador reordena las metas de cada cláusula y genera código eficiente; el retroceso (\emph{backtracking}) solo se usa en los predicados declarados como no deterministas.
+
+La entrada y salida se maneja pasando el <<estado del mundo>> como un par de argumentos de tipo \texttt{io}, uno de entrada y otro de salida. La notación \texttt{!IO} abrevia ese par. El punto de inicio de todo programa es el predicado \texttt{main/2}:
+
+\begin{singlespace}
+\begin{verbatim}
+:- module hola.
+:- interface.
+:- import_module io.
+:- pred main(io::di, io::uo) is det.
+
+:- implementation.
+main(!IO) :-
+    io.write_string("Hola, mundo\n", !IO).
+\end{verbatim}
+\end{singlespace}
+
+\subsection{Compilador}
+
+La implementación oficial es el \emph{Melbourne Mercury Compiler}, que se invoca con el comando \texttt{mmc} y está escrito en el propio Mercury. El compilador no produce código máquina directamente, sino que traduce el programa a otro lenguaje. A cada combinación de lenguaje destino y opciones de ejecución se le llama \emph{grade}. Los destinos disponibles son:
+
+\begin{itemize}
+	\item \textbf{C de bajo nivel}, que es el destino original y se compila después con GCC.
+	\item \textbf{C de alto nivel.}
+	\item \textbf{Java}, que genera clases ejecutables en la máquina virtual de Java.
+	\item \textbf{C\#}, para la plataforma .NET.
+\end{itemize}
+
+Un programa se construye normalmente con \texttt{mmc --make nombre}, que resuelve las dependencias entre módulos y deja un ejecutable. Para el destino Java se usa \texttt{mmc --make --java nombre}. Mercury cuenta además con una interfaz de lenguaje externo (\texttt{pragma foreign\_proc} y \texttt{pragma foreign\_export}) que permite llamar código de C, Java o C\# desde Mercury y viceversa.
+
+\subsection{¿Tiene GUI?}
+
+No. La biblioteca estándar de Mercury no incluye ningún módulo para construir interfaces gráficas; solo ofrece entrada y salida por consola y por archivos. Tampoco existe un entorno visual para diseñar ventanas. La distribución trae, fuera de la biblioteca estándar, algunos enlaces a bibliotecas gráficas externas (como Tcl/Tk u OpenGL), pero requieren instalación aparte y no son de uso común.
+
+Por esta razón, en el proyecto la interfaz se hará en Java Swing y Mercury se usará solamente como motor lógico. La forma en que ambas partes se comunican se plantea en la sección~\ref{sec:comunicacion}.
+
+\subsection{Conceptos relacionados}
+
+En el resto del documento se usan los siguientes conceptos, tanto de Mercury como de Java y del método de reparto.
+
+\begin{singlespace}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|L|}
+	\hline
+	\textbf{Concepto} & \textbf{Descripción} \\ \hline
+	Predicado & Relación entre argumentos que puede cumplirse o no. Es la unidad básica de un programa lógico; se define con hechos y reglas. \\ \hline
+	Hecho y regla & Un hecho afirma algo que siempre es cierto (por ejemplo, que limpieza es incompatible con frutas). Una regla afirma algo que es cierto cuando se cumplen ciertas condiciones. \\ \hline
+	Término & Dato estructurado de Mercury, formado por un nombre y sus argumentos, como \texttt{producto("Leche", frios, 1000, no)}. \\ \hline
+	\texttt{io.read} & Predicado de la biblioteca estándar de Mercury que lee de la entrada un término escrito como texto y terminado en punto, y lo convierte al tipo esperado. \\ \hline
+	\emph{Grade} & Combinación de lenguaje destino y opciones con la que el compilador de Mercury genera un programa. \\ \hline
+	\emph{First-fit} (primer ajuste) & Estrategia para repartir objetos en contenedores: cada objeto se coloca en el primer contenedor donde cabe, y solo se abre uno nuevo cuando no cabe en ninguno. \\ \hline
+	Java Swing & Biblioteca estándar de Java para construir interfaces gráficas de escritorio con ventanas, botones, tablas y otros componentes. \\ \hline
+	\texttt{JFrame} & Clase de Swing que representa una ventana principal, con título y botones de minimizar y cerrar. \\ \hline
+	\texttt{JDialog} & Clase de Swing para ventanas secundarias (cuadros de diálogo) que dependen de una ventana principal. \\ \hline
+	\texttt{JOptionPane} & Clase de Swing que muestra cuadros de mensaje ya hechos: avisos, errores y confirmaciones. \\ \hline
+	Arrastrar y soltar (\emph{drag and drop}) & Interacción en la que el usuario toma un componente con el ratón y lo suelta sobre otro. En Swing se programa con la clase \texttt{TransferHandler} o con eventos del ratón. \\ \hline
+	Proceso & Programa en ejecución. Un proceso \emph{hijo} es el que otro programa (el \emph{padre}) pone en marcha. \\ \hline
+	\texttt{ProcessBuilder} & Clase de Java que permite a un programa iniciar otro programa del sistema operativo como proceso hijo, pasarle argumentos y conectarse a su entrada y a su salida. \\ \hline
+	Entrada y salida estándar & Canales de texto que todo programa de consola tiene para recibir datos (\emph{stdin}) y entregar resultados (\emph{stdout}). Otro programa puede escribir y leer en ellos. \\ \hline
+	Caso de uso & Descripción de algo que un actor puede hacer con el sistema. El diagrama de casos de uso muestra los actores y las funciones a las que tienen acceso. \\ \hline
+\end{tabularx}
+\end{singlespace}
+
+% ============================================================
+\section{Planteamiento del problema}
+% ============================================================
+
+Al empacar una compra a mano se cometen errores comunes: se pone el cloro junto a la fruta, la carne cruda junto a la comida lista para comer, los huevos debajo de las latas o se llena una bolsa hasta que se rompe. Evitarlos depende de la experiencia y la atención de quien empaca.
+
+Lo que se quiere hacer es un programa que reciba la lista de productos de una compra (con su categoría, peso y fragilidad) junto con la capacidad de las bolsas, y que entregue un reparto de esos productos en bolsas indicando, para cada bolsa, qué productos lleva y en qué orden se acomodan de abajo hacia arriba.
+
+El objetivo es que el reparto resultante cumpla siempre con lo siguiente:
+
+\begin{itemize}
+	\item Ninguna bolsa contiene productos incompatibles entre sí.
+	\item Ninguna bolsa rebasa su límite de peso ni su máximo de productos.
+	\item Dentro de cada bolsa, lo pesado queda abajo y lo frágil queda arriba.
+	\item Todos los productos capturados quedan asignados a alguna bolsa.
+\end{itemize}
+
+El problema se presta para un lenguaje lógico porque las restricciones se pueden escribir directamente como reglas (<<\emph{A} no va con \emph{B}>>) y el programa solo tiene que consultar si se cumplen. Como las reglas quedan escritas una sola vez, también sirven para comprobar un acomodo hecho a mano, que es lo que se aprovecha en el modo juego. No se busca el reparto con el mínimo número de bolsas posible, sino un reparto válido obtenido con un mecanismo sencillo y predecible.
+
+% ============================================================
+\section{Modelo de datos}
+% ============================================================
+
+El sistema maneja dos entidades: el producto y la bolsa.
+
+\subsection{Producto}
+
+Cada producto capturado se describe con cuatro datos (tabla~\ref{tab:producto}).
+
+\begin{table}[H]
+	\centering
+	\caption{Atributos del producto.}
+	\label{tab:producto}
+	\begin{singlespace}
+	\begin{tabularx}{\textwidth}{|l|l|L|}
+		\hline
+		\textbf{Atributo} & \textbf{Tipo} & \textbf{Descripción} \\ \hline
+		Nombre & Texto & Nombre con el que se identifica el producto. No puede ir vacío. \\ \hline
+		Categoría & Enumerado & Una de las seis categorías de la tabla~\ref{tab:categorias}. \\ \hline
+		Peso & Entero (gramos) & Peso del producto. Debe ser mayor que cero. \\ \hline
+		Fragilidad & Sí / No & Indica si el producto se puede dañar con peso encima. \\ \hline
+	\end{tabularx}
+	\end{singlespace}
+\end{table}
+
+\begin{table}[H]
+	\centering
+	\caption{Categorías de producto.}
+	\label{tab:categorias}
+	\begin{singlespace}
+	\begin{tabularx}{\textwidth}{|l|L|}
+		\hline
+		\textbf{Categoría} & \textbf{Ejemplos} \\ \hline
+		Limpieza & Cloro, detergente, jabón, insecticida. \\ \hline
+		Comida lista & Pan, pollo rostizado, tortillas, ensaladas preparadas. \\ \hline
+		Frutas y verduras & Manzanas, jitomate, lechuga. \\ \hline
+		Carnes crudas & Pollo, res, cerdo y pescado sin cocinar. \\ \hline
+		Fríos & Leche, yogur, helado, congelados. \\ \hline
+		Abarrotes & Enlatados, pastas, cereales, huevos, bebidas sin refrigerar. \\ \hline
+	\end{tabularx}
+	\end{singlespace}
+\end{table}
+
+La fragilidad es un atributo independiente de la categoría: un frasco de vidrio de abarrotes y unos huevos son frágiles, pero una lata no.
+
+En Mercury se planea representar el producto con los siguientes tipos:
+
+\begin{singlespace}
+\begin{verbatim}
+:- type categoria
+    --->    limpieza
+    ;       comida_lista
+    ;       frutas_verduras
+    ;       carnes_crudas
+    ;       frios
+    ;       abarrotes.
+
+:- type fragil ---> si ; no.
+
+:- type producto
+    --->    producto(
+                nombre    :: string,
+                categoria :: categoria,
+                peso      :: int,      % gramos
+                fragil    :: fragil
+            ).
+\end{verbatim}
+\end{singlespace}
+
+\subsection{Bolsa}
+
+Todas las bolsas de una compra son iguales y se definen con dos límites que el usuario puede configurar (tabla~\ref{tab:bolsa}). Una bolsa en uso guarda además la lista de productos que contiene, ordenada de abajo hacia arriba.
+
+\begin{table}[H]
+	\centering
+	\caption{Atributos de la bolsa.}
+	\label{tab:bolsa}
+	\begin{singlespace}
+	\begin{tabularx}{\textwidth}{|l|l|L|}
+		\hline
+		\textbf{Atributo} & \textbf{Tipo} & \textbf{Descripción} \\ \hline
+		Límite de peso & Entero (gramos) & Peso máximo que soporta la bolsa. Valor propuesto por omisión: 3000~g. \\ \hline
+		Máximo de productos & Entero & Cantidad máxima de productos por bolsa. Valor propuesto por omisión: 6. \\ \hline
+		Contenido & Lista de productos & Productos asignados a la bolsa, de abajo hacia arriba. \\ \hline
+	\end{tabularx}
+	\end{singlespace}
+\end{table}
+
+\begin{singlespace}
+\begin{verbatim}
+:- type capacidad
+    --->    capacidad(
+                peso_max      :: int,   % gramos
+                productos_max :: int
+            ).
+
+:- type bolsa
+    --->    bolsa(
+                numero    :: int,
+                contenido :: list(producto)
+            ).
+\end{verbatim}
+\end{singlespace}
+
+El peso actual y la cantidad de productos de una bolsa no se almacenan; se calculan a partir de su contenido cada vez que se necesitan.
+
+% ============================================================
+\section{Restricciones (reglas lógicas)}
+% ============================================================
+
+Las restricciones son las reglas que debe cumplir cualquier reparto. Se dividen en reglas de compatibilidad, de acomodo y de capacidad.
+
+\subsection{Reglas de compatibilidad}
+
+\begin{enumerate}[label=\textbf{R\arabic*.}]
+	\item Los productos de limpieza no van con comida de ningún tipo (comida lista, carnes crudas, fríos y abarrotes) ni con frutas y verduras.
+	\item Las carnes crudas no van con comida lista ni con frutas y verduras.
+	\item Los productos fríos van juntos y en una bolsa aparte: una bolsa con fríos solo admite fríos.
+\end{enumerate}
+
+La tabla~\ref{tab:compat} resume estas tres reglas. La relación es simétrica: si \emph{A} no va con \emph{B}, entonces \emph{B} no va con \emph{A}. Dos productos de la misma categoría siempre son compatibles.
+
+\begin{table}[H]
+	\centering
+	\caption{Compatibilidad entre categorías (\textsf{Sí} = pueden compartir bolsa, \textsf{No} = incompatibles).}
+	\label{tab:compat}
+	\begin{singlespace}
+	\small
+	\begin{tabular}{|l|c|c|c|c|c|c|}
+		\hline
+		 & \textbf{Limp.} & \textbf{C. lista} & \textbf{Frut./verd.} & \textbf{Carnes} & \textbf{Fríos} & \textbf{Abarr.} \\ \hline
+		\textbf{Limpieza}          & Sí & No & No & No & No & No \\ \hline
+		\textbf{Comida lista}      & No & Sí & Sí & No & No & Sí \\ \hline
+		\textbf{Frutas y verduras} & No & Sí & Sí & No & No & Sí \\ \hline
+		\textbf{Carnes crudas}     & No & No & No & Sí & No & Sí \\ \hline
+		\textbf{Fríos}             & No & No & No & No & Sí & No \\ \hline
+		\textbf{Abarrotes}         & No & Sí & Sí & Sí & No & Sí \\ \hline
+	\end{tabular}
+	\end{singlespace}
+\end{table}
+
+En Mercury estas reglas se planean escribir como hechos de un predicado \texttt{incompatible/2} entre categorías, y a partir de él un predicado que decide si un producto puede entrar a una bolsa: un producto es compatible con una bolsa cuando su categoría no es incompatible con la de ninguno de los productos que la bolsa ya contiene.
+
+\subsection{Reglas de acomodo}
+
+\begin{enumerate}[label=\textbf{R\arabic*.},start=4]
+	\item Los productos frágiles (huevos, vidrio) van en bolsa propia o encima de todo: ningún producto puede quedar encima de un producto frágil, salvo otro frágil.
+	\item Dentro de una bolsa, los productos no frágiles se acomodan de mayor a menor peso, de abajo hacia arriba.
+\end{enumerate}
+
+\subsection{Reglas de capacidad}
+
+\begin{enumerate}[label=\textbf{R\arabic*.},start=6]
+	\item La suma de los pesos de los productos de una bolsa no rebasa el límite de peso.
+	\item La cantidad de productos de una bolsa no rebasa el máximo de productos.
+\end{enumerate}
+
+Como consecuencia de R6, un producto que por sí solo pesa más que el límite de la bolsa no se puede empacar. Ese caso se detecta antes de repartir y se le avisa al usuario.
+
+% ============================================================
+\section{Mecanismo de reparto y clasificación}
+% ============================================================
+
+El reparto se hace con una estrategia de primer ajuste (\emph{first-fit}): cada producto se coloca en la primera bolsa abierta que lo acepte. Los pasos son los siguientes.
+
+\begin{enumerate}
+	\item \textbf{Clasificar.} Se separan los productos por categoría y se apartan los frágiles de los no frágiles.
+	\item \textbf{Ordenar.} Los productos no frágiles se ordenan de mayor a menor peso, para que lo pesado se coloque primero y quede abajo. Los frágiles se ordenan igual entre ellos.
+	\item \textbf{Asignar.} Se recorren los productos en ese orden. Para cada uno se revisan las bolsas abiertas, de la primera a la última, y se elige la primera que cumpla dos condiciones: que no tenga productos incompatibles con él (R1 a R3) y que le quede capacidad de peso y de cantidad (R6 y R7).
+	\item \textbf{Abrir bolsa.} Si ninguna bolsa abierta sirve, se abre una bolsa nueva y el producto se coloca en ella.
+	\item \textbf{Frágiles al final.} Los productos frágiles se asignan después de todos los demás, con el mismo procedimiento de los pasos 3 y 4. Como llegan al último, quedan encima de lo que ya tiene la bolsa o en una bolsa propia (R4).
+\end{enumerate}
+
+Cada producto se agrega siempre en la parte superior de la bolsa. Por eso el orden en que se procesan los productos es también el orden de acomodo, y las reglas R4 y R5 se cumplen sin necesidad de reacomodar nada. La figura~\ref{fig:flujo} muestra el proceso completo.
+
+\begin{figure}[H]
+	\centering
+	\begin{singlespace}
+	\begin{tikzpicture}[
+		font=\small,
+		caja/.style={draw, rectangle, minimum height=0.9cm, text width=6.4cm, align=center},
+		dec/.style={draw, diamond, aspect=2.6, text width=3.4cm, align=center, inner sep=1pt},
+		fin/.style={draw, rounded rectangle, minimum height=0.8cm, text width=3cm, align=center},
+		fl/.style={-{Latex[length=2mm]}},
+		node distance=0.55cm
+		]
+		\node[fin] (ini) {Inicio};
+		\node[caja, below=of ini] (clas) {Clasificar por categoría\\y separar frágiles};
+		\node[caja, below=of clas] (ord) {Ordenar de mayor a menor peso;\\frágiles al final de la lista};
+		\node[dec, below=of ord] (quedan) {¿Quedan productos?};
+		\node[caja, below=of quedan] (toma) {Tomar el siguiente producto};
+		\node[dec, below=of toma] (hay) {¿Hay una bolsa compatible y con capacidad?};
+		\node[caja, below=0.8cm of hay, text width=4.2cm] (pone) {Colocarlo encima en la primera que cumpla};
+		\node[caja, left=1.0cm of hay, text width=2.6cm] (nueva) {Abrir bolsa nueva y colocarlo};
+		\node[fin, right=1.2cm of quedan, text width=2.4cm] (fin) {Mostrar bolsas};
+		\coordinate (ret) at ($(ord.south)!0.5!(quedan.north)$);
+		
+		\draw[fl] (ini) -- (clas);
+		\draw[fl] (clas) -- (ord);
+		\draw[fl] (ord) -- (quedan);
+		\draw[fl] (quedan) -- node[right]{Sí} (toma);
+		\draw[fl] (quedan) -- node[above]{No} (fin);
+		\draw[fl] (toma) -- (hay);
+		\draw[fl] (hay) -- node[right]{Sí} (pone);
+		\draw[fl] (hay) -- node[above]{No} (nueva);
+		\draw[fl] (nueva.north) |- (ret);
+		\draw[fl] (pone.west) -| ([xshift=-0.6cm]nueva.west) |- (ret);
+	\end{tikzpicture}
+	\end{singlespace}
+	\caption{Mecanismo de reparto \emph{first-fit}.}
+	\label{fig:flujo}
+\end{figure}
+
+\subsection{Ejemplo}
+
+Con una bolsa de 3000~g y máximo 6 productos, y la compra: cloro (limpieza, 1100~g), leche (fríos, 1000~g), pollo crudo (carnes crudas, 900~g), manzanas (frutas y verduras, 800~g) y huevos (abarrotes, 700~g, frágil), el orden de proceso es cloro, leche, pollo, manzanas y al final los huevos. El resultado es:
+
+\begin{itemize}
+	\item \textbf{Bolsa 1:} cloro. Ningún otro producto es compatible con limpieza.
+	\item \textbf{Bolsa 2:} leche. Los fríos van aparte.
+	\item \textbf{Bolsa 3:} pollo crudo abajo y huevos encima. Los abarrotes sí son compatibles con carnes crudas, y es la primera bolsa que los acepta.
+	\item \textbf{Bolsa 4:} manzanas. No pueden ir con limpieza, fríos ni carnes crudas.
+\end{itemize}
+
+\subsection{Comprobación en el modo juego}
+
+En el modo juego el reparto no lo decide el algoritmo, sino el usuario. El sistema no aplica el \emph{first-fit}; solo comprueba cada movimiento. Cuando el usuario suelta un producto sobre una bolsa, se revisan en orden las mismas reglas de la sección 5:
+
+\begin{enumerate}
+	\item Que el producto sea compatible con todos los productos de la bolsa (R1 a R3).
+	\item Que no quede encima de un producto frágil, salvo que él también sea frágil (R4).
+	\item Que no sea más pesado que el producto no frágil que quedaría debajo de él (R5).
+	\item Que la bolsa no rebase su peso ni su cantidad máxima (R6 y R7).
+\end{enumerate}
+
+Si se cumplen todas, el producto se queda en la bolsa y cuenta como acierto. Si alguna falla, el producto regresa a la lista, cuenta como error y se muestra la primera regla que no se cumplió. El juego termina cuando no quedan productos por empacar. El usuario puede pedir en cualquier momento la solución del empacado automático para compararla con la suya.
+
+% ============================================================
+\section{Requerimientos del software}
+% ============================================================
+
+\subsection{Requerimientos funcionales}
+
+\begin{singlespace}
+\begin{tabularx}{\textwidth}{|l|L|}
+	\hline
+	\textbf{ID} & \textbf{Requerimiento} \\ \hline
+	RF01 & El sistema permite capturar un producto con nombre, categoría, peso en gramos y fragilidad. \\ \hline
+	RF02 & El sistema valida la captura: el nombre no va vacío y el peso es un entero mayor que cero. \\ \hline
+	RF03 & El sistema muestra en una tabla los productos capturados y permite eliminar uno o limpiar toda la lista. \\ \hline
+	RF04 & El sistema permite configurar el límite de peso y el máximo de productos de la bolsa, con valores por omisión. \\ \hline
+	RF05 & El sistema reparte los productos en bolsas al presionar el botón \emph{Empacar}, aplicando el mecanismo de la sección 6. \\ \hline
+	RF06 & El reparto cumple todas las restricciones R1 a R7 de la sección 5. \\ \hline
+	RF07 & El sistema muestra el resultado: número de bolsas y, para cada una, sus productos en orden de acomodo, su peso y su cantidad. \\ \hline
+	RF08 & El sistema avisa con un mensaje cuando un producto pesa más que el límite de la bolsa o cuando la lista está vacía, y no realiza el reparto. \\ \hline
+	RF09 & El sistema permite iniciar una nueva compra sin cerrar la aplicación. \\ \hline
+	RF10 & El sistema ofrece un modo juego en el que el usuario arrastra cada producto capturado hacia una bolsa existente o hacia una bolsa nueva. \\ \hline
+	RF11 & En el modo juego, el sistema comprueba cada producto al soltarlo: si cumple las restricciones se queda en la bolsa; si no, regresa a la lista y se muestra el motivo. \\ \hline
+	RF12 & En el modo juego, el sistema lleva la cuenta de aciertos y errores, permite reiniciar la partida y permite ver la solución del empacado automático. \\ \hline
+\end{tabularx}
+\end{singlespace}
+
+\subsection{Comunicación entre Java Swing y Mercury}
+\label{sec:comunicacion}
+
+Como Mercury no tiene GUI, las dos partes del sistema son programas distintos que deben intercambiar datos. Se planea que funcione de la siguiente manera: el motor de Mercury se compila como un ejecutable de consola independiente, y la aplicación de Java lo lanza como un proceso hijo cada vez que necesita una respuesta: al presionar \emph{Empacar} y, en el modo juego, cada vez que se suelta un producto sobre una bolsa. La comunicación se hace con texto por la entrada y la salida estándar (figura~\ref{fig:com}).
+
+\begin{figure}[H]
+	\centering
+	\begin{singlespace}
+	\begin{tikzpicture}[font=\small, fl/.style={-{Latex[length=2mm]}},
+		caja/.style={draw, rectangle, minimum height=2.2cm, text width=4.3cm, align=center}]
+		\node[caja] (java) {\textbf{Interfaz (Java Swing)}\\[2pt] Captura, validación de formato y presentación};
+		\node[caja, right=5cm of java] (mer) {\textbf{Motor (Mercury)}\\[2pt] Reglas, reparto y comprobación};
+		\draw[fl] ([yshift=5mm]java.east) -- node[above]{entrada estándar} node[below]{\footnotesize consulta} ([yshift=5mm]mer.west);
+		\draw[fl] ([yshift=-7mm]mer.west) -- node[above]{salida estándar} node[below]{\footnotesize respuesta o error} ([yshift=-7mm]java.east);
+	\end{tikzpicture}
+	\end{singlespace}
+	\caption{Comunicación planeada entre la interfaz y el motor.}
+	\label{fig:com}
+\end{figure}
+
+El flujo planeado para el empacado automático es:
+
+\begin{enumerate}
+	\item Java inicia el ejecutable de Mercury con la clase \texttt{ProcessBuilder}.
+	\item Java escribe en la entrada estándar del proceso la capacidad de la bolsa y un producto por línea, y después cierra la entrada.
+	\item Mercury lee los datos, ejecuta el reparto y escribe en su salida estándar una línea por bolsa.
+	\item Java lee la salida, la convierte en objetos y la muestra en la ventana de resultado.
+	\item Si Mercury detecta un problema (por ejemplo, un producto que rebasa el límite de peso), escribe una línea de error en lugar de las bolsas y Java la muestra en un cuadro de mensaje.
+\end{enumerate}
+
+En el modo juego el flujo es el mismo, pero la consulta es distinta: Java envía un solo término \texttt{verificar} con la capacidad, el producto que se soltó y el contenido actual de la bolsa (de abajo hacia arriba), y Mercury contesta si el movimiento es válido o no y por qué. El motor distingue el tipo de consulta por el primer término que lee.
+
+Los datos se escribirán con la sintaxis de términos de Mercury, terminados en punto. Así el motor puede leerlos con el predicado \texttt{io.read} de la biblioteca estándar, sin programar un analizador propio. Los intercambios se verían así:
+
+\begin{singlespace}\small
+\begin{verbatim}
+EMPACADO AUTOMATICO
+Entrada (Java -> Mercury):
+    capacidad(3000, 6).
+    producto("Cloro 1 L", limpieza, 1100, no).
+    producto("Huevos (12)", abarrotes, 700, si).
+Salida (Mercury -> Java):
+    bolsa(1, [producto("Cloro 1 L", limpieza, 1100, no)]).
+    bolsa(2, [producto("Huevos (12)", abarrotes, 700, si)]).
+Salida en caso de error:
+    error("El producto Garrafon rebasa el limite de peso").
+
+MODO JUEGO
+Entrada (Java -> Mercury):
+    verificar(capacidad(3000, 6),
+              producto("Manzanas", frutas_verduras, 800, no),
+              [producto("Cloro 1 L", limpieza, 1100, no)]).
+Salida (Mercury -> Java), una de las dos:
+    valido.
+    invalido("Limpieza no va con frutas y verduras").
+\end{verbatim}
+\end{singlespace}
+
+Se eligió este esquema porque mantiene las dos partes separadas: el motor se puede probar solo desde la terminal, y la interfaz no depende de cómo esté programado. Además, la comprobación del modo juego la hace Mercury con las mismas reglas del empacado automático, sin repetirlas en Java. Como alternativa se tiene el destino Java del compilador (\texttt{mmc --java}), que genera clases que Swing podría llamar directamente mediante \texttt{pragma foreign\_export}; se deja como segunda opción porque obliga a instalar la biblioteca de Mercury compilada para ese destino.
+
+% ============================================================
+\section{GUI inicial en Java Swing}
+% ============================================================
+
+Las siguientes figuras son bocetos de baja fidelidad de las ventanas, en blanco y negro y sin diseño. Se elaboraron en HTML (archivo \texttt{doc/bocetos/PackSong-Boceto\_GUI.html}, que se entrega junto con este documento) y solo muestran qué componentes tendrá cada ventana y cómo se distribuyen. La apariencia final dependerá de Java Swing.
+
+\subsection{Ventana principal: captura de productos}
+
+Es la ventana con la que inicia la aplicación (\texttt{JFrame}). En la parte superior se captura un producto y con \emph{Agregar} pasa a la tabla. Los botones inferiores abren la configuración de la bolsa, inician el modo juego y ejecutan el empacado automático. La barra de estado resume la compra.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\textwidth]{gui_ventana1.png}
+	\caption{Boceto de la ventana principal.}
+\end{figure}
+
+\subsection{Configuración de la bolsa}
+
+Cuadro de diálogo (\texttt{JDialog}) para cambiar los dos límites de la bolsa.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.5\textwidth]{gui_ventana2.png}
+	\caption{Boceto del diálogo de configuración de la bolsa.}
+\end{figure}
+
+\subsection{Resultado del empacado}
+
+Muestra una columna por bolsa con sus productos en el orden en que se acomodan, de arriba hacia abajo, y el uso de su capacidad.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\textwidth]{gui_ventana3.png}
+	\caption{Boceto de la ventana de resultado.}
+\end{figure}
+
+\subsection{Modo juego: empacado manual}
+
+Ventana (\texttt{JFrame}) que se abre con el botón \emph{Modo juego} de la ventana principal y usa los productos ya capturados. Cada producto aparece como un paquete que se puede arrastrar. Las bolsas abiertas y una casilla de bolsa nueva son las zonas donde se puede soltar. Al soltar un paquete, el motor de Mercury comprueba el movimiento: si es válido, el paquete se queda en la bolsa; si no, regresa a su lugar y el motivo aparece en el área de mensajes. El botón \emph{Ver solución} muestra el resultado del empacado automático.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\textwidth]{gui_ventana5.png}
+	\caption{Boceto del modo juego.}
+\end{figure}
+
+\subsection{Mensajes de error}
+
+Los errores de captura y los que reporta el motor se muestran en un cuadro de mensaje (\texttt{JOptionPane}).
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.55\textwidth]{gui_ventana4.png}
+	\caption{Boceto de un mensaje de error.}
+\end{figure}
+
+% ============================================================
+\section{Diagramas de casos de uso}
+% ============================================================
+
+El sistema tiene un actor principal, el usuario, que es quien captura la compra. El motor de Mercury se representa como actor secundario porque es un programa externo a la interfaz que participa en el empacado automático y en la comprobación de cada movimiento del modo juego. La figura~\ref{fig:cu} muestra el diagrama general.
+
+\begin{figure}[H]
+	\centering
+	\begin{singlespace}
+	\begin{tikzpicture}[font=\small,
+		cu/.style={draw, ellipse, minimum width=3.6cm, minimum height=0.9cm, align=center, inner sep=1pt},
+		inc/.style={dashed, -{Straight Barb[length=2mm]}}]
+		% Casos de uso
+		\node[cu] (c1) at (0,7.2) {Capturar producto};
+		\node[cu] (c2) at (0,6.0) {Eliminar producto};
+		\node[cu] (c3) at (0,4.8) {Configurar bolsa};
+		\node[cu] (c4) at (0,3.6) {Empacar compra};
+		\node[cu] (c5) at (0,2.4) {Consultar resultado};
+		\node[cu] (c9) at (0,1.2) {Empacar a mano\\(modo juego)};
+		\node[cu] (c6) at (0,0.0) {Iniciar nueva compra};
+		\node[cu] (c7) at (5.7,7.2) {Validar datos};
+		\node[cu] (c8) at (5.7,3.6) {Ejecutar reparto};
+		\node[cu] (c10) at (5.7,1.2) {Comprobar\\colocación};
+		% Límite del sistema
+		\node[draw, fit=(c1)(c6)(c7)(c8)(c10), inner xsep=10pt, inner ysep=22pt] (sis) {};
+		\node[anchor=north] at (sis.north) {\textbf{Empacador de productos}};
+		% Actor usuario
+		\begin{scope}[shift={(-4.6,3.8)}]
+			\draw (0,0.55) circle (0.22);
+			\draw (0,0.33) -- (0,-0.35);
+			\draw (-0.38,0.1) -- (0.38,0.1);
+			\draw (0,-0.35) -- (-0.3,-0.85);
+			\draw (0,-0.35) -- (0.3,-0.85);
+			\node at (0,-1.15) {Usuario};
+			\coordinate (u) at (0.45,0);
+		\end{scope}
+		% Actor motor
+		\begin{scope}[shift={(9.5,2.6)}]
+			\draw (0,0.55) circle (0.22);
+			\draw (0,0.33) -- (0,-0.35);
+			\draw (-0.38,0.1) -- (0.38,0.1);
+			\draw (0,-0.35) -- (-0.3,-0.85);
+			\draw (0,-0.35) -- (0.3,-0.85);
+			\node[align=center] at (0,-1.35) {Motor\\Mercury};
+			\coordinate (m) at (-0.45,0);
+		\end{scope}
+		% Asociaciones
+		\foreach \c in {c1,c2,c3,c4,c5,c9,c6} \draw (u) -- (\c.west);
+		\draw (m) -- (c8.east);
+		\draw (m) -- (c10.east);
+		% Inclusiones
+		\draw[inc] (c1) -- node[midway, fill=white, inner sep=1pt]{\footnotesize <<include>>} (c7);
+		\draw[inc] (c4) -- node[midway, fill=white, inner sep=1pt]{\footnotesize <<include>>} (c8);
+		\draw[inc] (c9) -- node[midway, fill=white, inner sep=1pt]{\footnotesize <<include>>} (c10);
+		\draw[inc] (c3.east) -- node[midway, fill=white, inner sep=1pt]{\footnotesize <<include>>} (c7.south west);
+	\end{tikzpicture}
+	\end{singlespace}
+	\caption{Diagrama general de casos de uso.}
+	\label{fig:cu}
+\end{figure}
+
+% ============================================================
+\section{Desarrollo}
+\label{sec:desarrollo}
+% ============================================================
+
+Esta sección documenta cómo se construyó el sistema. Primero se describe la organización del proyecto y el entorno de desarrollo. Después se formalizan las restricciones en lógica de primer orden y se convierten a forma clausal, que es el paso que conecta el planteamiento con el programa lógico. Por último se explica el código del motor en Mercury y de la interfaz en Java: qué hace cada parte, por qué se hizo así y para qué sirve.
+
+% ------------------------------------------------------------
+\subsection{Organización del proyecto}
+% ------------------------------------------------------------
+
+El proyecto se organizó en carpetas según la parte del sistema a la que pertenece cada archivo, de modo que el motor y la interfaz se puedan compilar y probar por separado:
+
+\begin{singlespace}\small
+\begin{verbatim}
+PackSong/
+|-- README.md            Descripción breve y comandos de compilación
+|-- compilar.bat         Compila la GUI (y el motor si hay Mercury)
+|-- ejecutar.bat         Abre la aplicación
+|-- mercury/             MOTOR LÓGICO (Mercury)
+|   |-- packsong.m       Módulo principal: main/2 y protocolo
+|   |-- empacador.m      Reparto first-fit
+|   |-- reglas.m         Restricciones R1-R7 y verificar/4
+|   |-- tipos.m          Tipos de datos compartidos
+|   |-- compilar.sh/.bat mmc --make --linkage static packsong
+|   `-- pruebas/         Consultas de prueba y probar.sh
+|-- gui/                 INTERFAZ GRÁFICA (Java Swing)
+|   |-- src/packsong/    PackSong.java + paquetes modelo, motor y ui
+|   |-- recursos/        Icono de la aplicación
+|   `-- compilar.bat/.sh javac + jar -> dist/PackSong.jar
+|-- doc/
+|   |-- tecnica/         Este documento e imágenes de los bocetos
+|   |-- manual/          Manual de usuario y capturas de la GUI
+|   |-- bocetos/         Bocetos HTML de la GUI
+|   `-- img/             Logotipos de la portada
+`-- dist/                Salida: PackSong.jar y packsong.exe
+\end{verbatim}
+\end{singlespace}
+
+\textbf{Por qué así.} La separación \texttt{mercury/} y \texttt{gui/} refleja la arquitectura de dos procesos: cada parte tiene su propio lenguaje, compilador y script de compilación, y ninguna depende del código fuente de la otra, solo del protocolo de texto. La carpeta \texttt{dist/} reúne lo que se necesita para \emph{ejecutar} (el JAR y el ejecutable del motor) y no se guarda en el control de versiones porque se regenera al compilar. La documentación queda aparte, con las imágenes junto al documento que las usa.
+
+% ------------------------------------------------------------
+\subsection{Entorno de desarrollo}
+% ------------------------------------------------------------
+
+\begin{singlespace}
+\begin{tabularx}{\textwidth}{|l|L|}
+	\hline
+	\textbf{Herramienta} & \textbf{Uso} \\ \hline
+	Mercury 22.01.9 & Compilado desde el código fuente (\texttt{mercury-srcdist-22.01.9}) en MSYS2 UCRT64 con \texttt{./configure -{}-prefix="C:/mercury" -{}-disable-most-grades -{}-without-readline}, \texttt{make} y \texttt{make install}. Destino C de bajo nivel. \\ \hline
+	MSYS2 UCRT64 + GCC & Proporciona el compilador de C que usa Mercury en Windows. Se instaló con \texttt{pacman -S base-devel mingw-w64-ucrt-x86\_64-gcc make binutils diffutils}. \\ \hline
+	JDK 17 o superior & Compilación de la interfaz con \texttt{javac -{}-release 17}; el JAR corre en cualquier Java 17+. \\ \hline
+	pdfLaTeX & Documentación técnica y manual de usuario. \\ \hline
+\end{tabularx}
+\end{singlespace}
+
+El procedimiento completo de instalación de Mercury en Windows, incluidos los errores más comunes y su solución, está en el capítulo \emph{Instalación} del manual de usuario. Para compilar el sistema:
+
+\begin{singlespace}\small
+\begin{verbatim}
+# Motor (terminal MSYS2 UCRT64)
+export PATH=/c/mercury/bin:$PATH
+cd mercury && ./compilar.sh          # -> dist/packsong.exe
+
+# Interfaz (cmd o PowerShell)
+compilar.bat                         # -> dist/PackSong.jar
+\end{verbatim}
+\end{singlespace}
+
+% ------------------------------------------------------------
+\subsection{Formalización lógica de las restricciones}
+\label{sec:logica}
+% ------------------------------------------------------------
+
+Antes de programar, las restricciones R1 a R7 (sección 5) se expresaron en lógica de primer orden y se convirtieron a \textbf{forma clausal}. La forma clausal es la representación que usan la resolución y la programación lógica: un conjunto de cláusulas, cada una una disyunción de literales con las variables cuantificadas universalmente de forma implícita. Las cláusulas que tienen a lo más un literal positivo son \textbf{cláusulas de Horn}, y son exactamente las que se pueden escribir como hechos y reglas de un programa lógico. Por eso este paso indica directamente cómo se escribe cada regla en Mercury, y cuáles requieren un tratamiento especial.
+
+\subsubsection{Vocabulario}
+
+\begin{singlespace}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.3cm}|L|}
+	\hline
+	\textbf{Símbolo} & \textbf{Significado} \\ \hline
+	$\cte{limpieza}, \cte{comida\_lista}, \ldots, \cte{frios}$ & Constantes: las seis categorías. \\ \hline
+	$p, q$ & Variables para productos. \\ \hline
+	$a, b, c$ & Variables para categorías. \\ \hline
+	$s$ & Variable para bolsas. \\ \hline
+	$\pr{cat}(p)$, $\pr{peso}(p)$ & Funciones: categoría y peso del producto $p$. \\ \hline
+	$\pr{pesoTotal}(s)$, $\pr{cantidad}(s)$ & Funciones: suma de pesos y número de productos de la bolsa $s$. \\ \hline
+	$P_{max}$, $N_{max}$ & Constantes: límite de peso y máximo de productos. \\ \hline
+	$\pr{Alimento}(c)$ & La categoría $c$ es algo que se come. \\ \hline
+	$\pr{Incomp}(a, b)$ & Las categorías $a$ y $b$ no pueden compartir bolsa (relación tal como se enuncia). \\ \hline
+	$\pr{NoJuntas}(a, b)$ & Cierre simétrico de $\pr{Incomp}$. \\ \hline
+	$\pr{Fragil}(p)$ & El producto $p$ es frágil. \\ \hline
+	$\pr{En}(p, s)$ & El producto $p$ está en la bolsa $s$. \\ \hline
+	$\pr{Sobre}(p, q)$ & El producto $p$ queda encima de $q$ en la misma bolsa. \\ \hline
+	$\pr{Compatible}(p, s)$ & $p$ puede entrar a $s$ sin violar R1 a R3. \\ \hline
+	$\pr{PuedeEncima}(p, q)$, $\pr{OrdenOK}(p, q)$ & $p$ puede ir sobre $q$ según R4 y según R5. \\ \hline
+	$\pr{CabePeso}(p, s)$, $\pr{CabeCant}(s)$ & Al agregar $p$ a $s$ se respetan R6 y R7. \\ \hline
+	$\pr{Acepta}(s, p)$ & La bolsa $s$ acepta al producto $p$ (todas las reglas). \\ \hline
+\end{tabularx}
+\end{singlespace}
+
+\subsubsection{Las restricciones en lógica de primer orden}
+
+{\small
+\begin{align*}
+&(\text{F1, R1}) && \forall c\,\big(\pr{Alimento}(c) \rightarrow \pr{Incomp}(\cte{limpieza}, c)\big)\\
+&(\text{F2, R2}) && \pr{Incomp}(\cte{carnes\_crudas}, \cte{comida\_lista}) \wedge \pr{Incomp}(\cte{carnes\_crudas}, \cte{frutas\_verduras})\\
+&(\text{F3, R3}) && \forall c\,\big(\neg(c = \cte{frios}) \rightarrow \pr{Incomp}(\cte{frios}, c)\big)\\
+&(\text{F4, simetría}) && \forall a\,\forall b\,\big(\pr{Incomp}(a,b) \vee \pr{Incomp}(b,a) \rightarrow \pr{NoJuntas}(a,b)\big)\\
+&(\text{F5, R1--R3}) && \forall p\,\forall s\,\Big(\pr{Compatible}(p,s) \leftrightarrow \forall q\,\big(\pr{En}(q,s) \rightarrow \neg\pr{NoJuntas}(\pr{cat}(p),\pr{cat}(q))\big)\Big)\\
+&(\text{F6, R4}) && \forall p\,\forall q\,\big(\pr{Sobre}(p,q) \wedge \pr{Fragil}(q) \rightarrow \pr{Fragil}(p)\big)\\
+&(\text{F7, R5}) && \forall p\,\forall q\,\big(\pr{Sobre}(p,q) \wedge \neg\pr{Fragil}(p) \wedge \neg\pr{Fragil}(q) \rightarrow \pr{peso}(p) \le \pr{peso}(q)\big)\\
+&(\text{F8, R6}) && \forall p\,\forall s\,\big(\pr{pesoTotal}(s) + \pr{peso}(p) \le P_{max} \rightarrow \pr{CabePeso}(p,s)\big)\\
+&(\text{F9, R7}) && \forall s\,\big(\pr{cantidad}(s) + 1 \le N_{max} \rightarrow \pr{CabeCant}(s)\big)\\
+&(\text{F10}) && \forall p\,\forall s\,\big(\pr{Compatible}(p,s) \wedge \pr{Acomodo}(p,s) \wedge \pr{CabePeso}(p,s) \wedge \pr{CabeCant}(s) \rightarrow \pr{Acepta}(s,p)\big)\\
+&(\text{F11, completitud}) && \forall p\,\big(\pr{EnCompra}(p) \rightarrow \exists s\, \pr{En}(p,s)\big)
+\end{align*}}
+
+Además, los hechos $\pr{Alimento}(c)$ para las cinco categorías que se comen. En F10, $\pr{Acomodo}(p,s)$ abrevia que se cumplen $\pr{PuedeEncima}$ y $\pr{OrdenOK}$ respecto al producto de hasta arriba de $s$, o que $s$ está vacía.
+
+Sobre F4: la simetría podría escribirse como $\forall a\,\forall b\,(\pr{Incomp}(a,b) \rightarrow \pr{Incomp}(b,a))$, pero esa fórmula produce la cláusula recursiva $\cl{\neg\pr{Incomp}(a,b),\ \pr{Incomp}(b,a)}$, con la que una búsqueda de arriba hacia abajo entra en un ciclo infinito ($\pr{Incomp}(b,a)$ llama a $\pr{Incomp}(a,b)$, que llama a $\pr{Incomp}(b,a)$, \ldots). Por eso se introdujo un predicado nuevo, $\pr{NoJuntas}$.
+
+\subsubsection{Procedimiento de conversión a forma clausal}
+
+Cada fórmula se convierte con los pasos clásicos:
+
+\begin{enumerate}
+	\item \textbf{Eliminar bicondicionales e implicaciones}: $A \leftrightarrow B \equiv (A \rightarrow B) \wedge (B \rightarrow A)$ y $A \rightarrow B \equiv \neg A \vee B$.
+	\item \textbf{Mover las negaciones hacia los átomos} (De Morgan y negación de cuantificadores): $\neg(A \wedge B) \equiv \neg A \vee \neg B$, $\neg(A \vee B) \equiv \neg A \wedge \neg B$, $\neg\neg A \equiv A$, $\neg\forall x\,A \equiv \exists x\,\neg A$, $\neg\exists x\,A \equiv \forall x\,\neg A$.
+	\item \textbf{Estandarizar variables}: cada cuantificador usa una variable con nombre distinto.
+	\item \textbf{Skolemizar}: cada variable existencial se reemplaza por una función nueva (función de Skolem) de las variables universales de las que depende, o por una constante si no depende de ninguna.
+	\item \textbf{Forma prenexa y eliminación de $\forall$}: los cuantificadores universales pasan al frente y se omiten; todas las variables quedan cuantificadas universalmente de forma implícita.
+	\item \textbf{Forma normal conjuntiva}: se distribuye $\vee$ sobre $\wedge$: $A \vee (B \wedge C) \equiv (A \vee B) \wedge (A \vee C)$.
+	\item \textbf{Separar en cláusulas}: cada conjunción da una cláusula, escrita como conjunto de literales.
+	\item \textbf{Clasificar}: se identifica si cada cláusula es de Horn (a lo más un literal positivo) y, si lo es, se escribe como regla $H \leftarrow B_1 \wedge \cdots \wedge B_n$.
+\end{enumerate}
+
+\subsubsection{Conversión de cada restricción}
+
+En cada caso solo se muestran los pasos que modifican la fórmula.
+
+\paragraph{F1 (R1).}
+\begin{align*}
+\text{(1)}\quad & \forall c\,\big(\neg\pr{Alimento}(c) \vee \pr{Incomp}(\cte{limpieza}, c)\big)\\
+\text{(5, 7)}\quad & C_1:\ \cl{\neg\pr{Alimento}(c),\ \pr{Incomp}(\cte{limpieza}, c)}
+\end{align*}
+Cláusula de Horn con un literal positivo: es una \textbf{regla}, $\pr{Incomp}(\cte{limpieza}, c) \leftarrow \pr{Alimento}(c)$. Los hechos dan las cláusulas unitarias $C_2$ a $C_6$: $\cl{\pr{Alimento}(\cte{comida\_lista})}$, $\cl{\pr{Alimento}(\cte{frutas\_verduras})}$, $\cl{\pr{Alimento}(\cte{carnes\_crudas})}$, $\cl{\pr{Alimento}(\cte{frios})}$ y $\cl{\pr{Alimento}(\cte{abarrotes})}$.
+
+\paragraph{F2 (R2).} Ya es una conjunción de átomos sin variables; el paso 7 da dos \textbf{hechos}:
+\[
+C_7:\ \cl{\pr{Incomp}(\cte{carnes\_crudas}, \cte{comida\_lista})} \qquad
+C_8:\ \cl{\pr{Incomp}(\cte{carnes\_crudas}, \cte{frutas\_verduras})}
+\]
+
+\paragraph{F3 (R3).}
+\begin{align*}
+\text{(1)}\quad & \forall c\,\big(\neg\neg(c = \cte{frios}) \vee \pr{Incomp}(\cte{frios}, c)\big)\\
+\text{(2)}\quad & \forall c\,\big(c = \cte{frios} \vee \pr{Incomp}(\cte{frios}, c)\big)\\
+\text{(5, 7)}\quad & C_9:\ \cl{c = \cte{frios},\ \pr{Incomp}(\cte{frios}, c)}
+\end{align*}
+$C_9$ tiene \textbf{dos literales positivos}: no es cláusula de Horn y no se puede escribir directamente como regla. Se resuelve con la \emph{suposición de mundo cerrado}: todo lo que no se puede demostrar se considera falso. Con ella, $C_9$ se lee como $\pr{Incomp}(\cte{frios}, c) \leftarrow \neg(c = \cte{frios})$, donde $\neg$ es \emph{negación como fallo}. En Mercury esto es \texttt{Categoria \textbackslash= frios}. La negación es segura porque el modo \texttt{in} garantiza que \texttt{Categoria} ya tiene valor cuando se evalúa.
+
+\paragraph{F4 (simetría).}
+\begin{align*}
+\text{(1)}\quad & \forall a\,\forall b\,\big(\neg(\pr{Incomp}(a,b) \vee \pr{Incomp}(b,a)) \vee \pr{NoJuntas}(a,b)\big)\\
+\text{(2)}\quad & \forall a\,\forall b\,\big((\neg\pr{Incomp}(a,b) \wedge \neg\pr{Incomp}(b,a)) \vee \pr{NoJuntas}(a,b)\big)\\
+\text{(6)}\quad & \forall a\,\forall b\,\big((\neg\pr{Incomp}(a,b) \vee \pr{NoJuntas}(a,b)) \wedge (\neg\pr{Incomp}(b,a) \vee \pr{NoJuntas}(a,b))\big)\\
+\text{(7)}\quad & C_{10}:\ \cl{\neg\pr{Incomp}(a,b),\ \pr{NoJuntas}(a,b)} \qquad C_{11}:\ \cl{\neg\pr{Incomp}(b,a),\ \pr{NoJuntas}(a,b)}
+\end{align*}
+Dos reglas de Horn, ninguna recursiva: en Mercury, las dos ramas de la disyunción de \texttt{no\_van\_juntas/2}.
+
+\paragraph{F5 (compatibilidad con una bolsa).} Es la conversión más completa, porque usa todos los pasos.
+{\small
+\begin{align*}
+\text{(1)}\quad & \forall p\,\forall s\,\Big(\big(\neg\pr{Compatible}(p,s) \vee \forall q\,(\neg\pr{En}(q,s) \vee \neg\pr{NoJuntas}(\pr{cat}(p),\pr{cat}(q)))\big)\ \wedge\\
+& \qquad\quad \big(\neg\forall q\,(\neg\pr{En}(q,s) \vee \neg\pr{NoJuntas}(\pr{cat}(p),\pr{cat}(q))) \vee \pr{Compatible}(p,s)\big)\Big)\\
+\text{(2)}\quad & \neg\forall q\,(\neg\pr{En}(q,s) \vee \neg\pr{NoJuntas}(\ldots)) \equiv \exists q\,\big(\pr{En}(q,s) \wedge \pr{NoJuntas}(\pr{cat}(p),\pr{cat}(q))\big)\\
+\text{(3)}\quad & \text{la segunda parte usa } q' \text{ en lugar de } q\\
+\text{(4)}\quad & q' \text{ depende de } p \text{ y } s:\ \ q' := f(p,s)\\
+& \forall p\,\forall s\,\Big(\ldots \wedge \big((\pr{En}(f(p,s),s) \wedge \pr{NoJuntas}(\pr{cat}(p),\pr{cat}(f(p,s)))) \vee \pr{Compatible}(p,s)\big)\Big)\\
+\text{(6, 7)}\quad & C_{12}:\ \cl{\neg\pr{Compatible}(p,s),\ \neg\pr{En}(q,s),\ \neg\pr{NoJuntas}(\pr{cat}(p),\pr{cat}(q))}\\
+& C_{13}:\ \cl{\pr{Compatible}(p,s),\ \pr{En}(f(p,s),s)}\\
+& C_{14}:\ \cl{\pr{Compatible}(p,s),\ \pr{NoJuntas}(\pr{cat}(p),\pr{cat}(f(p,s)))}
+\end{align*}}
+
+$C_{12}$ no tiene literales positivos: es una cláusula \emph{meta} o restricción de integridad (\emph{no puede ser que $p$ sea compatible con $s$ y que haya en $s$ un $q$ que no vaya con él}). $C_{13}$ y $C_{14}$ tienen dos literales positivos cada una: no son de Horn. La \textbf{función de Skolem} $f(p,s)$ tiene un significado concreto: es \emph{un producto de la bolsa $s$ que no va con $p$}, el testigo de que $p$ no es compatible. En el programa, $f$ es el predicado \texttt{primer\_incompatible/3}, que devuelve el primer producto de la bolsa que choca con $p$ y se usa para construir el mensaje de error.
+
+Como $C_{13}$ y $C_{14}$ no son de Horn, la definición de $\pr{Compatible}$ no se programa a partir de ellas, sino directamente de la fórmula original. Mercury permite escribir el cuantificador universal y la implicación tal como en la lógica, y los evalúa con negación como fallo sobre la lista finita de la bolsa (mundo cerrado):
+
+\begin{lstlisting}[language=Mercury]
+compatible_con_bolsa(Producto, Contenido) :-
+    all [Otro] (
+        list.member(Otro, Contenido)
+    =>
+        not no_van_juntas(Producto ^ categoria, Otro ^ categoria)
+    ).
+\end{lstlisting}
+
+\paragraph{F6 (R4).}
+\begin{align*}
+\text{(1)}\quad & \forall p\,\forall q\,\big(\neg(\pr{Sobre}(p,q) \wedge \pr{Fragil}(q)) \vee \pr{Fragil}(p)\big)\\
+\text{(2, 5, 7)}\quad & C_{15}:\ \cl{\neg\pr{Sobre}(p,q),\ \neg\pr{Fragil}(q),\ \pr{Fragil}(p)}
+\end{align*}
+$C_{15}$ es de Horn, pero leída como regla, $\pr{Fragil}(p) \leftarrow \pr{Sobre}(p,q) \wedge \pr{Fragil}(q)$, \emph{concluiría} que un producto es frágil por estar sobre otro frágil. La fragilidad es un dato de entrada, no algo que se deduce, así que $C_{15}$ se usa como \textbf{restricción}: un movimiento es válido solo si la cláusula sigue siendo verdadera. Al poner $p$ sobre el producto de hasta arriba $q$, el literal $\pr{Sobre}(p,q)$ es verdadero, y la cláusula se reduce a $\cl{\neg\pr{Fragil}(q),\ \pr{Fragil}(p)}$, es decir, dos reglas:
+\[
+\pr{PuedeEncima}(p,q) \leftarrow \pr{Fragil}(p) \qquad\qquad \pr{PuedeEncima}(p,q) \leftarrow \neg\pr{Fragil}(q)
+\]
+Basta revisar el producto de hasta arriba por un invariante: en una bolsa válida, todo lo que está encima de un frágil es frágil. Si el tope no es frágil, la bolsa no tiene frágiles; si lo es, $p$ también debe serlo.
+
+\paragraph{F7 (R5).}
+\begin{align*}
+\text{(1)}\quad & \forall p\,\forall q\,\big(\neg(\pr{Sobre}(p,q) \wedge \neg\pr{Fragil}(p) \wedge \neg\pr{Fragil}(q)) \vee \pr{peso}(p) \le \pr{peso}(q)\big)\\
+\text{(2)}\quad & \forall p\,\forall q\,\big(\neg\pr{Sobre}(p,q) \vee \pr{Fragil}(p) \vee \pr{Fragil}(q) \vee \pr{peso}(p) \le \pr{peso}(q)\big)\\
+\text{(5, 7)}\quad & C_{16}:\ \cl{\neg\pr{Sobre}(p,q),\ \pr{Fragil}(p),\ \pr{Fragil}(q),\ \pr{peso}(p) \le \pr{peso}(q)}
+\end{align*}
+Tres literales positivos: no es de Horn. Igual que R4, se usa como restricción de un movimiento: con $\pr{Sobre}(p,q)$ verdadero queda la disyunción de los tres literales positivos, que Mercury escribe tal cual (\texttt{respeta\_orden\_de\_peso/2}).
+
+\paragraph{F8, F9 y F10 (R6, R7 y aceptación).} Ya son implicaciones con una conjunción en el antecedente; el paso 1 da directamente cláusulas de Horn:
+\begin{align*}
+& C_{17}:\ \cl{\neg(\pr{pesoTotal}(s) + \pr{peso}(p) \le P_{max}),\ \pr{CabePeso}(p,s)}\\
+& C_{18}:\ \cl{\neg(\pr{cantidad}(s) + 1 \le N_{max}),\ \pr{CabeCant}(s)}\\
+& C_{19}:\ \cl{\neg\pr{Compatible}(p,s),\ \neg\pr{Acomodo}(p,s),\ \neg\pr{CabePeso}(p,s),\ \neg\pr{CabeCant}(s),\ \pr{Acepta}(s,p)}
+\end{align*}
+Las comparaciones y sumas son predicados y funciones aritméticas predefinidas; en Mercury, \texttt{=<} y \texttt{+} del módulo \texttt{int}.
+
+\paragraph{F11 (completitud).}
+\begin{align*}
+\text{(1)}\quad & \forall p\,\big(\neg\pr{EnCompra}(p) \vee \exists s\,\pr{En}(p,s)\big)\\
+\text{(4)}\quad & s := \pr{bolsaDe}(p)\\
+\text{(5, 7)}\quad & C_{20}:\ \cl{\neg\pr{EnCompra}(p),\ \pr{En}(p, \pr{bolsaDe}(p))}
+\end{align*}
+La función de Skolem $\pr{bolsaDe}(p)$ dice que existe una bolsa para cada producto, pero no cuál. \textbf{El algoritmo de reparto es justamente la construcción de esa función}: el primer ajuste le asigna a cada producto una bolsa concreta que cumple $\pr{Acepta}$.
+
+\paragraph{Reparto por primer ajuste.} El mecanismo de la sección 6 se escribe también como cláusulas de Horn sobre listas de bolsas, donde $s+p$ es la bolsa $s$ con $p$ encima:
+\begin{align*}
+& C_{21}:\ \pr{Colocar}(p, [\,], [[p]])\\
+& C_{22}:\ \pr{Colocar}(p, [s \mid ss], [s+p \mid ss]) \leftarrow \pr{Acepta}(s,p)\\
+& C_{23}:\ \pr{Colocar}(p, [s \mid ss], [s \mid ss']) \leftarrow \neg\pr{Acepta}(s,p) \wedge \pr{Colocar}(p, ss, ss')\\
+& C_{24}:\ \pr{Empacar}([\,], S, S)\\
+& C_{25}:\ \pr{Empacar}([p \mid ps], S_0, S) \leftarrow \pr{Colocar}(p, S_0, S_1) \wedge \pr{Empacar}(ps, S_1, S)
+\end{align*}
+$C_{22}$ y $C_{23}$ son excluyentes: en Mercury forman un \texttt{if-then-else}, y por eso el reparto es determinista. $C_{24}$ y $C_{25}$ son el patrón de recorrido que implementa \texttt{list.foldl}.
+
+\subsubsection{Conjunto de cláusulas y su traducción a Mercury}
+
+\begin{table}[H]
+	\centering
+	\caption{Cláusulas obtenidas y su implementación.}
+	\label{tab:clausulas}
+	\begin{singlespace}
+	\small
+	\begin{tabularx}{\textwidth}{|l|l|l|L|}
+		\hline
+		\textbf{Cláusula} & \textbf{Regla} & \textbf{Tipo} & \textbf{En Mercury (módulo \texttt{reglas} salvo indicación)} \\ \hline
+		$C_1$ & R1 & Horn, regla & \texttt{incompatible(limpieza, C) :- es\_alimento(C).} \\ \hline
+		$C_2$--$C_6$ & R1 & Horn, hechos & \texttt{es\_alimento(comida\_lista).} \ldots \\ \hline
+		$C_7$, $C_8$ & R2 & Horn, hechos & \texttt{incompatible(carnes\_crudas, comida\_lista).} \ldots \\ \hline
+		$C_9$ & R3 & No Horn & Negación como fallo: \texttt{incompatible(frios, C) :- C \textbackslash= frios.} \\ \hline
+		$C_{10}$, $C_{11}$ & Simetría & Horn, reglas & \texttt{no\_van\_juntas/2} (disyunción) \\ \hline
+		$C_{12}$ & R1--R3 & Horn, meta & Se comprueba con \texttt{compatible\_con\_bolsa/2} \\ \hline
+		$C_{13}$, $C_{14}$ & R1--R3 & No Horn & \texttt{all [Otro] (\ldots\ => not \ldots)}; Skolem $f$ = \texttt{primer\_incompatible/3} \\ \hline
+		$C_{15}$ & R4 & Horn, restricción & \texttt{puede\_ir\_encima/2} \\ \hline
+		$C_{16}$ & R5 & No Horn & Disyunción en \texttt{respeta\_orden\_de\_peso/2} \\ \hline
+		$C_{17}$, $C_{18}$ & R6, R7 & Horn, reglas & \texttt{respeta\_peso/3}, \texttt{respeta\_cantidad/2} \\ \hline
+		$C_{19}$ & Todas & Horn, regla & \texttt{verificar(\ldots, valido)} \\ \hline
+		$C_{20}$ & Completitud & Skolem & El reparto construye $\pr{bolsaDe}$ \\ \hline
+		$C_{21}$--$C_{23}$ & Reparto & Horn (con $\neg$) & \texttt{colocar/4} (módulo \texttt{empacador}) \\ \hline
+		$C_{24}$, $C_{25}$ & Reparto & Horn & \texttt{list.foldl(colocar(Cap), \ldots)} \\ \hline
+	\end{tabularx}
+	\end{singlespace}
+\end{table}
+
+\subsubsection{Ejemplo de resolución SLD}
+
+Para ver cómo se usan las cláusulas, se demuestra por refutación que las manzanas (\cte{frutas\_verduras}) y el cloro (\cte{limpieza}) no van juntos. Se niega la consulta y se busca la cláusula vacía ($\square$):
+
+\begin{figure}[H]
+	\centering
+	\begin{singlespace}
+	\begin{tikzpicture}[font=\small,
+		meta/.style={draw, rounded corners, minimum height=0.8cm, text width=6.6cm, align=center},
+		fallo/.style={draw, dashed, rounded corners, text width=3.6cm, align=center},
+		fl/.style={-{Latex[length=2mm]}},
+		node distance=1.1cm]
+		\node[meta] (g0) {$\leftarrow \pr{NoJuntas}(\cte{frutas\_verduras}, \cte{limpieza})$};
+		\node[fallo, below left=1.1cm and -1.2cm of g0] (g1) {$\leftarrow \pr{Incomp}(\cte{frutas\_verduras}, \cte{limpieza})$\\[2pt]\textbf{falla}: ninguna cabeza unifica};
+		\node[meta, below right=1.1cm and -2.2cm of g0, text width=5cm] (g2) {$\leftarrow \pr{Incomp}(\cte{limpieza}, \cte{frutas\_verduras})$};
+		\node[meta, below=of g2, text width=5cm] (g3) {$\leftarrow \pr{Alimento}(\cte{frutas\_verduras})$};
+		\node[meta, below=of g3, text width=1cm] (g4) {$\square$};
+		\draw[fl] (g0) -- node[left, xshift=-2pt]{\footnotesize $C_{10}$, $\{a/\cte{fv}, b/\cte{limp}\}$} (g1);
+		\draw[fl] (g0) -- node[right, xshift=2pt]{\footnotesize $C_{11}$, $\{a/\cte{fv}, b/\cte{limp}\}$} (g2);
+		\draw[fl] (g2) -- node[right]{\footnotesize $C_1$, $\{c/\cte{frutas\_verduras}\}$} (g3);
+		\draw[fl] (g3) -- node[right]{\footnotesize $C_3$ (hecho)} (g4);
+	\end{tikzpicture}
+	\end{singlespace}
+	\caption{Árbol SLD de la consulta $\pr{NoJuntas}(\cte{frutas\_verduras}, \cte{limpieza})$.}
+	\label{fig:sld}
+\end{figure}
+
+La primera rama ($C_{10}$) busca $\pr{Incomp}(\cte{frutas\_verduras}, \cte{limpieza})$, que no se puede demostrar, y falla. La segunda ($C_{11}$) invierte los argumentos, resuelve con la regla $C_1$ y termina con el hecho $C_3$ en la cláusula vacía: la consulta es verdadera, las manzanas no van con el cloro, y la regla que lo justifica es R1. Es el mismo razonamiento que hace el motor al rechazar ese movimiento en el modo juego. A diferencia de Prolog, Mercury no explora este árbol a ciegas: como los dos argumentos son de entrada (\texttt{in}), el compilador convierte las cláusulas de \texttt{incompatible/2} en una selección directa (\emph{switch}) sobre el primer argumento.
+
+% ------------------------------------------------------------
+\subsection{Implementación del motor en Mercury}
+% ------------------------------------------------------------
+
+\subsubsection{Estructura de módulos}
+
+El motor se dividió en cuatro módulos (figura~\ref{fig:modulos}). Cada flecha indica que un módulo importa a otro.
+
+\begin{figure}[H]
+	\centering
+	\begin{singlespace}
+	\begin{tikzpicture}[font=\small,
+		m/.style={draw, rounded corners, minimum height=0.9cm, text width=3cm, align=center},
+		fl/.style={-{Latex[length=2mm]}}]
+		\node[m] (main) {\texttt{packsong.m}\\\footnotesize main/2, protocolo};
+		\node[m, right=1.4cm of main] (emp) {\texttt{empacador.m}\\\footnotesize first-fit};
+		\node[m, right=1.4cm of emp] (reg) {\texttt{reglas.m}\\\footnotesize R1 a R7};
+		\node[m, below=1.2cm of emp] (tip) {\texttt{tipos.m}\\\footnotesize tipos de datos};
+		\draw[fl] (main) -- (emp);
+		\draw[fl] (emp) -- (reg);
+		\draw[fl] (main) to[bend left=22] (reg);
+		\draw[fl] (main) |- (tip);
+		\draw[fl] (emp) -- (tip);
+		\draw[fl] (reg) |- (tip);
+	\end{tikzpicture}
+	\end{singlespace}
+	\caption{Módulos del motor y sus dependencias.}
+	\label{fig:modulos}
+\end{figure}
+
+\textbf{Por qué así.} La división sigue el planteamiento: datos, reglas, mecanismo de reparto y comunicación. Las reglas quedan en un módulo que no sabe nada de entrada y salida ni del algoritmo, así que las usan sin cambios tanto el empacado automático como el modo juego. El compilador de Mercury revisa que cada módulo importe solo lo que usa.
+
+\subsubsection{Módulo \texttt{tipos}}
+
+\textbf{Qué hace.} Declara los tipos \texttt{categoria}, \texttt{fragil}, \texttt{producto}, \texttt{capacidad}, \texttt{bolsa}, \texttt{consulta} y \texttt{veredicto}, y tres auxiliares: \texttt{nombre\_categoria/1}, \texttt{es\_fragil/1} y \texttt{peso\_total/1}.
+
+\textbf{Por qué.} Mercury tiene tipos estáticos: cualquier error de tipo se detecta al compilar. Los constructores tienen exactamente los nombres que escribe la interfaz (\texttt{limpieza}, \texttt{si}, \texttt{producto/4}, \ldots), de modo que \texttt{io.read/3} convierte el texto recibido en valores de estos tipos sin programar un analizador.
+
+\textbf{Para qué.} El tipo \texttt{consulta} define el protocolo: su primer constructor, \texttt{capacidad/2}, indica un empacado; el segundo, \texttt{verificar/3}, una comprobación del modo juego. Mercury permite que \texttt{capacidad/2} sea constructor de dos tipos distintos; en cada uso, el tipo declarado decide cuál es.
+
+\begin{lstlisting}[language=Mercury]
+:- type producto
+    --->    producto(
+                nombre      :: string,
+                categoria   :: categoria,
+                peso        :: int,         % gramos
+                fragil      :: fragil
+            ).
+
+:- type consulta
+    --->    capacidad(int, int)
+    ;       verificar(capacidad, producto, list(producto)).
+\end{lstlisting}
+
+Los campos con nombre generan funciones de acceso: \texttt{Producto \^{} peso}. El peso total no se guarda en la bolsa: se calcula con \texttt{list.foldl} cuando hace falta, así nunca queda desactualizado.
+
+\subsubsection{Módulo \texttt{reglas}}
+
+\textbf{Qué hace.} Implementa las cláusulas $C_1$ a $C_{19}$ de la tabla~\ref{tab:clausulas} y el predicado \texttt{verificar/4}, que revisa en orden R1--R3, R4, R5, R6 y R7 y devuelve \texttt{valido} o \texttt{invalido(Motivo)} con la primera regla que falla.
+
+\textbf{Por qué.} Cada predicado corresponde a una cláusula de la sección~\ref{sec:logica}, y los comentarios del código citan la fórmula de la que viene. Así, el código se puede revisar contra la lógica.
+
+\textbf{Para qué.} Es la única definición de las reglas en todo el sistema. Si se agrega una categoría o una regla, solo se modifica este módulo.
+
+\begin{lstlisting}[language=Mercury]
+es_alimento(comida_lista).          % C2..C6 (hechos)
+...
+incompatible(limpieza, Categoria) :-     % C1 (R1)
+    es_alimento(Categoria).
+incompatible(carnes_crudas, comida_lista).       % C7 (R2)
+incompatible(carnes_crudas, frutas_verduras).    % C8 (R2)
+incompatible(frios, Categoria) :-        % C9 (R3), negación como fallo
+    Categoria \= frios.
+
+no_van_juntas(A, B) :-                   % C10, C11 (simetría)
+    ( incompatible(A, B)
+    ; incompatible(B, A)
+    ).
+\end{lstlisting}
+
+\texttt{verificar/4} es una cadena de \texttt{if-then-else}. Es \texttt{det}: el compilador comprueba que en todos los casos produzca exactamente una respuesta. Por ejemplo, la parte de R5:
+
+\begin{lstlisting}[language=Mercury]
+    else if
+        list.last(Contenido, Debajo),
+        not respeta_orden_de_peso(Producto, Debajo)
+    then
+        Veredicto = invalido(string.format(
+            "R5: \"%s\" (%d g) pesa más que \"%s\" (%d g), que quedaría " ++
+            "debajo; lo pesado va abajo.",
+            [s(Producto ^ nombre), i(Producto ^ peso),
+             s(Debajo ^ nombre), i(Debajo ^ peso)]))
+\end{lstlisting}
+
+\texttt{list.last/2} falla si la bolsa está vacía; en ese caso la condición no se cumple y R4 y R5 no aplican, que es lo correcto.
+
+\subsubsection{Módulo \texttt{empacador}}
+
+\textbf{Qué hace.} Implementa el mecanismo de la sección 6: \texttt{revisar\_datos/3} detecta antes de repartir los datos imposibles (lista vacía, capacidad no positiva, producto sin nombre, peso no positivo o un producto que rebasa por sí solo el límite de peso); \texttt{orden\_de\_proceso/1} clasifica y ordena; \texttt{colocar/4} aplica el primer ajuste a un producto; y \texttt{empacar/3} los une.
+
+\textbf{Por qué.} Cada producto se coloca siempre \emph{encima} de lo que ya tiene la bolsa (\texttt{Contenido ++ [Producto]}), así que el orden de proceso es el orden de acomodo. Con los no frágiles de mayor a menor peso y los frágiles al final, R4 y R5 se cumplen sin reacomodar. Aun así, la aceptación de una bolsa usa el \texttt{verificar/4} completo, el mismo del modo juego. Eso garantiza que ambos modos apliquen exactamente las mismas reglas, y si algún día cambia el orden, el reparto seguiría siendo válido.
+
+\textbf{Para qué.} Lo llama \texttt{packsong.m} para las consultas de empacado.
+
+\begin{lstlisting}[language=Mercury]
+orden_de_proceso(Productos) = NoFragiles ++ Fragiles :-
+    list.filter(es_fragil, Productos, Fragiles0, NoFragiles0),
+    list.sort(mas_pesado_primero, NoFragiles0, NoFragiles),
+    list.sort(mas_pesado_primero, Fragiles0, Fragiles).
+
+colocar(_, Producto, [], [[Producto]]).                          % C21
+colocar(Capacidad, Producto, [Contenido | Contenidos], Resultado) :-
+    ( if reglas.verificar(Capacidad, Producto, Contenido, valido) then
+        Resultado = [Contenido ++ [Producto] | Contenidos]       % C22
+    else
+        colocar(Capacidad, Producto, Contenidos, Resultado0),     % C23
+        Resultado = [Contenido | Resultado0]
+    ).
+\end{lstlisting}
+
+Aquí se aprovechan varias características de Mercury:
+
+\begin{itemize}
+	\item \textbf{Orden superior}: \texttt{list.filter} recibe el predicado \texttt{es\_fragil}, \texttt{list.sort} recibe la comparación \texttt{mas\_pesado\_primero} y \texttt{list.foldl} recibe \texttt{colocar(Capacidad)}, una \emph{aplicación parcial} que fija el primer argumento.
+	\item \textbf{Ordenamiento estable}: \texttt{list.sort/3} conserva el orden de captura entre productos del mismo peso, así que el resultado es predecible.
+	\item \textbf{Modo implícito}: \texttt{verificar} se declaró con su último argumento de salida, pero aquí se llama con el valor fijo \texttt{valido}. Mercury lo convierte en una prueba que tiene éxito o falla, que es justo el literal $\pr{Acepta}(s,p)$ de $C_{22}$.
+\end{itemize}
+
+\subsubsection{Módulo \texttt{packsong} (principal)}
+
+\textbf{Qué hace.} Contiene \texttt{main/2}. Lee el primer término con \texttt{io.read/3}; según sea \texttt{capacidad/2} o \texttt{verificar/3}, lee los productos restantes y llama a \texttt{empacar/3}, o llama directamente a \texttt{reglas.verificar/4}. Escribe la respuesta con \texttt{io.write/3} seguida de un punto.
+
+\textbf{Por qué.} \texttt{io.read/3} es polimórfico: lee un término y lo convierte al tipo que se espera, que el compilador deduce de su uso (aquí, \texttt{consulta} y \texttt{producto}). \texttt{io.write/3} hace lo inverso. Con ambos, el protocolo queda resuelto sin una sola línea de análisis de texto en Mercury.
+
+\textbf{Para qué.} Es el ejecutable \texttt{packsong.exe} que lanza la interfaz y que también se puede usar desde la terminal.
+
+\begin{lstlisting}[language=Mercury]
+main(!IO) :-
+    io.read(Lectura, !IO),
+    (
+        Lectura = ok(Consulta),
+        atender(Consulta, !IO)
+    ;
+        Lectura = eof,
+        responder_error("No se recibió ninguna consulta.", !IO)
+    ;
+        Lectura = error(Mensaje, Linea),
+        responder_error(string.format("Consulta mal escrita (línea %d): %s",
+            [i(Linea), s(Mensaje)]), !IO)
+    ).
+\end{lstlisting}
+
+La entrada y salida es declarativa: \texttt{!IO} representa el par de argumentos \texttt{io::di, io::uo} (el estado del mundo antes y después). El modo \texttt{di} (\emph{destructive input}) y \texttt{uo} (\emph{unique output}) garantizan que cada estado se use una sola vez, así que las operaciones quedan en un orden fijo sin dejar de ser lógica pura. La lectura de productos (\texttt{leer\_productos/4}) es recursiva por la cola y acumula en una lista invertida, que se voltea al final.
+
+\subsubsection{Tipos, modos y determinismo de los predicados}
+
+\begin{table}[H]
+	\centering
+	\caption{Declaraciones de los predicados principales.}
+	\begin{singlespace}
+	\small
+	\begin{tabularx}{\textwidth}{|l|L|l|}
+		\hline
+		\textbf{Predicado} & \textbf{Modos} & \textbf{Determinismo} \\ \hline
+		\texttt{es\_alimento/1}, \texttt{incompatible/2}, \texttt{no\_van\_juntas/2} & todos \texttt{in} & \texttt{semidet} \\ \hline
+		\texttt{compatible\_con\_bolsa/2} & \texttt{in, in} & \texttt{semidet} \\ \hline
+		\texttt{primer\_incompatible/3} & \texttt{in, in, out} & \texttt{semidet} \\ \hline
+		\texttt{puede\_ir\_encima/2}, \texttt{respeta\_orden\_de\_peso/2} & \texttt{in, in} & \texttt{semidet} \\ \hline
+		\texttt{respeta\_peso/3}, \texttt{respeta\_cantidad/2} & todos \texttt{in} & \texttt{semidet} \\ \hline
+		\texttt{verificar/4} & \texttt{in, in, in, out} & \texttt{det} \\ \hline
+		\texttt{revisar\_datos/3} & \texttt{in, in, out} & \texttt{det} \\ \hline
+		\texttt{colocar/4}, \texttt{empacar/3} & entradas \texttt{in}, resultado \texttt{out} & \texttt{det} \\ \hline
+		\texttt{main/2}, \texttt{atender/3}, \texttt{leer\_productos/4} & \texttt{io::di, io::uo} & \texttt{det} \\ \hline
+	\end{tabularx}
+	\end{singlespace}
+\end{table}
+
+Ningún predicado es \texttt{nondet}: el motor nunca necesita retroceso entre predicados, porque el reparto es determinista por diseño (primer ajuste) y las reglas son pruebas de sí o no. El único retroceso local está dentro de \texttt{all [Otro] (list.member(\ldots) => \ldots)}, donde \texttt{list.member/2} genera los productos de la bolsa uno por uno.
+
+% ------------------------------------------------------------
+\subsection{Implementación de la interfaz en Java}
+% ------------------------------------------------------------
+
+La interfaz se organizó en tres paquetes con responsabilidades separadas: \texttt{modelo} (datos), \texttt{motor} (comunicación con Mercury) y \texttt{ui} (ventanas). Así, las ventanas no saben cómo se habla con Mercury, y el puente no sabe nada de Swing.
+
+\begin{singlespace}
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.7cm}|L|}
+	\hline
+	\textbf{Clase} & \textbf{Qué hace, por qué y para qué} \\ \hline
+	\multicolumn{2}{|l|}{\textbf{Paquete \texttt{packsong.modelo}}: equivalentes en Java de los tipos de \texttt{tipos.m}} \\ \hline
+	\texttt{Categoria} & Enumerado con el átomo de Mercury y el nombre visible de cada categoría. Es el único lugar donde se relacionan ambos nombres. \\ \hline
+	\texttt{Producto}, \texttt{Capacidad}, \texttt{Bolsa} & \emph{Records} inmutables que validan sus datos al construirse. \texttt{aTermino()} escribe el término de Mercury, y escapa comillas y diagonales en las cadenas para que \texttt{io.read} no falle con nombres como \texttt{Vaso "grande"}. \\ \hline
+	\multicolumn{2}{|l|}{\textbf{Paquete \texttt{packsong.motor}}: puente con Mercury} \\ \hline
+	\texttt{MotorMercury} & Lanza \texttt{packsong.exe} con \texttt{ProcessBuilder}, escribe la consulta en su entrada estándar en UTF-8, la cierra y lee la salida. Lee la salida y los errores en hilos aparte para que el proceso nunca se bloquee, y pone un límite de 15~s. Agrega \texttt{C:\textbackslash msys64\textbackslash ucrt64\textbackslash bin} al PATH del proceso hijo por si el motor necesita las DLL de MSYS2. Localiza el ejecutable y recuerda la ubicación elegida por el usuario. Guarda una bitácora de cada intercambio. \\ \hline
+	\texttt{LectorTerminos}, \texttt{Termino} & Analizador descendente recursivo de la sintaxis de términos de Mercury (átomos, cadenas con todos sus escapes, enteros, listas y estructuras). Hace falta porque la respuesta de \texttt{io.write} es texto con esa sintaxis. \\ \hline
+	\texttt{Traductor} & Convierte \texttt{Termino} en objetos del modelo. Es la única clase que conoce la forma exacta de las respuestas: si el protocolo cambia, solo se modifica aquí. \\ \hline
+	\texttt{Veredicto}, \texttt{Intercambio}, \texttt{MotorException} & Resultado de \texttt{verificar}, registro de la bitácora y error. La excepción distingue los errores que reporta el motor (datos que no se pueden empacar) de las fallas técnicas (motor no encontrado, proceso que falla). \\ \hline
+	\texttt{ArchivoCompra} & Guarda y abre compras en el mismo formato de la consulta de empacado, para que un archivo guardado sirva como prueba del motor: \texttt{packsong < compra.compra}. \\ \hline
+	\multicolumn{2}{|l|}{\textbf{Paquete \texttt{packsong.ui}}: ventanas de la sección 8} \\ \hline
+	\texttt{VentanaPrincipal} & Ventana 1. Captura y valida el \emph{formato} de los productos (RF01--RF03), configura la bolsa (RF04), empaca (RF05--RF08), inicia una compra nueva (RF09) y abre el modo juego. Las consultas al motor se hacen con \texttt{SwingWorker} para no congelar la ventana. \\ \hline
+	\texttt{DialogoCapacidad} & Ventana 2. Selectores numéricos que solo admiten valores válidos. \\ \hline
+	\texttt{VentanaResultado} & Ventana 3. Una \texttt{VistaBolsa} por bolsa y una pestaña con el texto enviado y recibido de Mercury. \\ \hline
+	\texttt{VentanaJuego} & Ventana 5 (RF10--RF12). Al soltar un paquete envía una consulta \texttt{verificar} y aplica el veredicto; no contiene ninguna regla. Lleva el marcador, reinicia la partida y muestra la solución. \\ \hline
+	\texttt{VistaBolsa}, \texttt{Paquete} & Componentes dibujados con Java2D: la bolsa con sus productos apilados de abajo hacia arriba y el paquete arrastrable. El arrastre usa \texttt{TransferHandler}, el mecanismo estándar de Swing. \\ \hline
+	\texttt{DialogoBitacora}, \texttt{Dialogos}, \texttt{Estilo}, \texttt{WrapLayout}, \texttt{ModeloTablaProductos} & Bitácora de consultas, ayuda de reglas y créditos, colores y fuentes comunes, acomodo de paquetes en filas y modelo de la tabla de productos. \\ \hline
+\end{tabularx}
+\end{singlespace}
+
+\subsubsection{Flujo de una consulta}
+
+\begin{enumerate}
+	\item El usuario presiona \emph{Empacar} o suelta un paquete. La ventana valida el formato y crea un \texttt{SwingWorker}.
+	\item En segundo plano, \texttt{MotorMercury} arma el texto con \texttt{aTermino()}, inicia \texttt{packsong.exe}, le escribe la consulta y cierra su entrada.
+	\item Mercury responde y termina. \texttt{LectorTerminos} analiza la salida y \texttt{Traductor} la convierte en \texttt{Bolsa} o \texttt{Veredicto}; si la respuesta es \texttt{error(...)}, lanza \texttt{MotorException}.
+	\item De vuelta en el hilo de Swing, la ventana muestra el resultado o el error.
+\end{enumerate}
+
+Iniciar un proceso por consulta cuesta entre 50 y 200~ms, que no se nota en la interfaz. A cambio, cada consulta es independiente: el motor no guarda estado entre llamadas, igual que una función pura.
+
+\subsubsection{Ventanas terminadas}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]{principal.png}
+	\caption{Ventana principal terminada.}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\textwidth]{resultado.png}
+	\caption{Resultado del ejemplo de la sección 6.1, igual al esperado.}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{juego.png}
+	\caption{Modo juego con un movimiento rechazado por la regla R1.}
+\end{figure}
+
+La descripción completa de cada ventana está en el manual de usuario.
+
+% ------------------------------------------------------------
+\subsection{Protocolo implementado}
+% ------------------------------------------------------------
+
+El protocolo final es el planeado en la sección~\ref{sec:comunicacion}, con estos ajustes:
+
+\begin{singlespace}
+\begin{tabularx}{\textwidth}{|l|L|}
+	\hline
+	\textbf{Cambio} & \textbf{Motivo} \\ \hline
+	\texttt{invalido("R1: ...")} incluye la regla y los dos productos que chocan & El modo juego debe explicar el motivo (RF11); citar la regla relaciona el mensaje con esta documentación. \\ \hline
+	\texttt{verificar} también puede responder \texttt{error("...")} & Por si llegan datos imposibles (peso no positivo, capacidad cero). \\ \hline
+	Se aceptan comentarios \texttt{\%} y términos en varias líneas & Los da gratis \texttt{io.read}; permiten archivos de compra legibles. \\ \hline
+	\texttt{error(...)} también para \texttt{eof} y términos mal escritos & El motor siempre contesta algo que la interfaz pueda mostrar. \\ \hline
+\end{tabularx}
+\end{singlespace}
+
+\begin{singlespace}\small
+\begin{verbatim}
+EMPACADO       Java -> Mercury
+                 capacidad(3000, 6).
+                 producto("Cloro 1 L", limpieza, 1100, no).
+                 ...
+               Mercury -> Java
+                 bolsa(1, [producto("Cloro 1 L", limpieza, 1100, no)]).
+                 ...
+               o bien
+                 error("El producto \"Garrafón 20 L\" (20000 g) rebasa ...").
+
+MODO JUEGO     Java -> Mercury
+                 verificar(capacidad(3000, 6),
+                           producto("Manzanas", frutas_verduras, 800, no),
+                           [producto("Cloro 1 L", limpieza, 1100, no)]).
+               Mercury -> Java
+                 valido.
+               o bien
+                 invalido("R1: \"Manzanas\" (frutas y verduras) no puede ir
+                           con \"Cloro 1 L\" (limpieza); ...").
+\end{verbatim}
+\end{singlespace}
+
+% ------------------------------------------------------------
+\subsection{Decisiones de diseño}
+% ------------------------------------------------------------
+
+\begin{itemize}
+	\item \textbf{Proceso hijo en lugar de \texttt{foreign\_export}.} Se descartó el destino Java de Mercury porque obliga a compilar la biblioteca de Mercury para ese destino. Con un ejecutable independiente basta el destino C, que es el que se instaló, y el motor se puede probar solo.
+	\item \textbf{Reglas solo en Mercury.} La interfaz valida únicamente el formato de los datos. Las reglas, el reparto y la comprobación del modo juego están en el motor, que es lo que el proyecto busca mostrar. La tabla de compatibilidad que aparece en \emph{Ayuda} es texto fijo copiado de la tabla~\ref{tab:compat}; no se usa para decidir nada.
+	\item \textbf{El reparto reutiliza \texttt{verificar/4}.} Las mismas reglas para ambos modos, sin duplicar código.
+	\item \textbf{El modo juego pide primero el empacado automático.} Si la compra no se puede empacar, el juego no se podría terminar; además, la respuesta sirve para \emph{Ver solución}.
+	\item \textbf{Enlace estático} (\texttt{-{}-linkage static}). El \texttt{packsong.exe} resultante no depende de las DLL de MSYS2.
+\end{itemize}
+
+% ============================================================
+\section{Casos de prueba}
+\label{sec:pruebas}
+% ============================================================
+
+Los archivos de la carpeta \texttt{mercury/pruebas} son consultas listas para el motor. Se ejecutan todas con \texttt{./pruebas/probar.sh}, o una por una con \texttt{packsong < archivo}. La columna \emph{Resultado obtenido} se llena al ejecutarlas.
+
+\begin{singlespace}
+\small
+\begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}p{4.2cm}|L|p{2cm}|}
+	\hline
+	\textbf{Archivo} & \textbf{Entrada} & \textbf{Resultado esperado} & \textbf{Obtenido} \\ \hline
+	\texttt{01\_ejemplo} & Ejemplo de la sección 6.1 & 4 bolsas: cloro; leche; pollo con huevos encima; manzanas & \\ \hline
+	\texttt{02\_rebasa\_peso} & Garrafón de 20\,000 g & \texttt{error} (rebasa el límite de 3000 g) & \\ \hline
+	\texttt{03\_vacia} & Solo la capacidad & \texttt{error} (lista vacía) & \\ \hline
+	\texttt{04\_capacidad\_peso} & 4 abarrotes de 1000 g & 2 bolsas: 3 productos y 1 producto (R6) & \\ \hline
+	\texttt{05\_capacidad\_cantidad} & 3 latas, máximo 2 por bolsa & 2 bolsas: 2 latas y 1 lata (R7) & \\ \hline
+	\texttt{06\_orden\_acomodo} & Atún, huevos, pan y arroz & 1 bolsa: arroz, pan, atún y huevos, de abajo hacia arriba (R4, R5) & \\ \hline
+	\texttt{07\_mal\_escrita} & \texttt{producto/3} & \texttt{error} (producto mal escrito, línea 3) & \\ \hline
+	\texttt{11\_verificar\_valido} & Huevos sobre pollo & \texttt{valido} & \\ \hline
+	\texttt{12\_verificar\_r1} & Manzanas sobre cloro & \texttt{invalido("R1: ...")} & \\ \hline
+	\texttt{13\_verificar\_r2} & Pan sobre pollo crudo & \texttt{invalido("R2: ...")} & \\ \hline
+	\texttt{14\_verificar\_r3} & Arroz sobre yogur & \texttt{invalido("R3: ...")} & \\ \hline
+	\texttt{15\_verificar\_r4} & Atún sobre huevos & \texttt{invalido("R4: ...")} & \\ \hline
+	\texttt{16\_verificar\_r5} & Arroz (1000 g) sobre atún (140 g) & \texttt{invalido("R5: ...")} & \\ \hline
+	\texttt{17\_verificar\_r6} & Lentejas a una bolsa de 2900 g & \texttt{invalido("R6: ...")} & \\ \hline
+	\texttt{18\_verificar\_r7} & Tercera lata, máximo 2 & \texttt{invalido("R7: ...")} & \\ \hline
+	\texttt{19\_verificar\_fragil\ldots} & Vaso frágil sobre huevos & \texttt{valido} (frágil sobre frágil) & \\ \hline
+\end{tabularx}
+\end{singlespace}
+
+Pruebas de la interfaz:
+
+\begin{singlespace}
+\small
+\begin{tabularx}{\textwidth}{|l|L|L|p{2cm}|}
+	\hline
+	\textbf{ID} & \textbf{Acción} & \textbf{Resultado esperado} & \textbf{Obtenido} \\ \hline
+	G1 & Agregar un producto sin nombre o con peso \texttt{abc}, \texttt{0} o \texttt{-5} & Mensaje de error; no se agrega (RF02) & \\ \hline
+	G2 & Empacar con la lista vacía & Mensaje \emph{La lista de productos está vacía} (RF08) & \\ \hline
+	G3 & Cargar el ejemplo y empacar & Resultado igual al caso 01 (RF05--RF07) & \\ \hline
+	G4 & Cambiar la bolsa a 1500 g y empacar el ejemplo & Más bolsas; ninguna rebasa 1500 g (RF04, RF06) & \\ \hline
+	G5 & Modo juego: soltar manzanas en la bolsa del cloro & Se rechaza con R1; el contador de errores sube y el paquete regresa a la lista (RF11, RF12) & \\ \hline
+	G6 & Modo juego: terminar la partida & Cuadro de fin con aciertos, errores y comparación de bolsas & \\ \hline
+	G7 & Guardar una compra, cerrar y abrirla & Se recupera la misma lista y capacidad & \\ \hline
+	G8 & Ejecutar sin \texttt{packsong.exe} & Barra de estado en rojo; al empacar se ofrece ubicar el motor & \\ \hline
+\end{tabularx}
+\end{singlespace}
+
+% ============================================================
+% \section{Conclusiones}
+% (Pendiente: la redactan los integrantes después de las pruebas.)
+% ============================================================
+
+% ============================================================
+\section{Referencias}
+% ============================================================
+
+\begin{enumerate}[label={[\arabic*]}]
+	\item The Mercury Project. \emph{The Mercury Language Reference Manual}, versión 22.01. \texttt{https://mercurylang.org/documentation}
+	\item The Mercury Project. \emph{The Mercury Library Reference Manual} (módulos \texttt{io}, \texttt{list}, \texttt{string}, \texttt{int}). \texttt{https://mercurylang.org/documentation}
+	\item The Mercury Project. \emph{README.MinGW}: instalación de Mercury en MSYS2. Distribución \texttt{mercury-srcdist-22.01.9}.
+	\item Somogyi, Z., Henderson, F. y Conway, T. (1996). The execution algorithm of Mercury, an efficient purely declarative logic programming language. \emph{Journal of Logic Programming}, 29(1--3), 17--64.
+	\item Russell, S. y Norvig, P. (2021). \emph{Artificial Intelligence: A Modern Approach} (4.ª ed.). Pearson. Cap.~9: inferencia en lógica de primer orden y conversión a forma normal conjuntiva.
+	\item Lloyd, J. W. (1987). \emph{Foundations of Logic Programming} (2.ª ed.). Springer. Resolución SLD y negación como fallo.
+	\item Oracle. \emph{Java SE 17 API Specification}: \texttt{java.lang.ProcessBuilder}, \texttt{javax.swing.SwingWorker}, \texttt{javax.swing.TransferHandler}. \texttt{https://docs.oracle.com/en/java/javase/17/docs/api/}
+	\item MSYS2. \emph{MSYS2 Environments}. \texttt{https://www.msys2.org/docs/environments/}
+\end{enumerate}
+
+% ============================================================
+\appendix
+\section{Código fuente del motor}
+% ============================================================
+
+\lstinputlisting[language=Mercury,caption={\texttt{mercury/tipos.m}}]{../../mercury/tipos.m}
+\lstinputlisting[language=Mercury,caption={\texttt{mercury/reglas.m}}]{../../mercury/reglas.m}
+\lstinputlisting[language=Mercury,caption={\texttt{mercury/empacador.m}}]{../../mercury/empacador.m}
+\lstinputlisting[language=Mercury,caption={\texttt{mercury/packsong.m}}]{../../mercury/packsong.m}
+
+\end{document}

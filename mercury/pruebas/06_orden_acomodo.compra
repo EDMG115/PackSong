@@ -1,0 +1,6 @@
+% Orden R4/R5: esperado 1 bolsa: arroz (abajo), pan, atun, huevos (arriba).
+capacidad(3000, 6).
+producto("Atun en lata", abarrotes, 140, no).
+producto("Huevos (12)", abarrotes, 700, si).
+producto("Pan de caja", comida_lista, 680, no).
+producto("Arroz 1 kg", abarrotes, 1000, no).

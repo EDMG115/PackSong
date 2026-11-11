@@ -1,0 +1,2 @@
+% Frágil sobre frágil sí se permite (R4). Esperado: valido.
+verificar(capacidad(3000, 6), producto("Vaso de vidrio", abarrotes, 300, si), [producto("Arroz 1 kg", abarrotes, 1000, no), producto("Huevos (12)", abarrotes, 700, si)]).

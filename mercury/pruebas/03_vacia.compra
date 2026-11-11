@@ -1,0 +1,2 @@
+% Lista vacia. Esperado: error("La lista de productos está vacía.").
+capacidad(3000, 6).

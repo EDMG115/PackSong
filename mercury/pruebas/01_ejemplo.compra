@@ -1,0 +1,8 @@
+% Ejemplo de la seccion 6.1. Esperado: 4 bolsas
+% (cloro | leche | pollo + huevos | manzanas).
+capacidad(3000, 6).
+producto("Cloro 1 L", limpieza, 1100, no).
+producto("Pollo crudo", carnes_crudas, 900, no).
+producto("Manzanas", frutas_verduras, 800, no).
+producto("Huevos (12)", abarrotes, 700, si).
+producto("Leche 1 L", frios, 1000, no).

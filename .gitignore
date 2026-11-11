@@ -1,0 +1,39 @@
+# ---- Compilados ----
+dist/
+gui/build/
+
+# Mercury (mmc --make)
+mercury/Mercury/
+mercury/*.exe
+mercury/packsong
+mercury/*.err
+mercury/*.mh
+mercury/*.mih
+mercury/*.init
+mercury/*.dv
+mercury/*.d
+mercury/*.dep
+mercury/*.o
+mercury/*.c
+
+# ---- LaTeX ----
+*.aux
+*.log
+*.toc
+*.out
+*.lof
+*.lot
+*.lol
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+
+# ---- Editores / sistema ----
+.vscode/
+.idea/
+*.iml
+Thumbs.db
+desktop.ini
+.DS_Store

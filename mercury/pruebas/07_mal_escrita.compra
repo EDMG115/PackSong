@@ -1,0 +1,3 @@
+% Sintaxis invalida (falta un argumento). Esperado: error("Producto mal escrito ...").
+capacidad(3000, 6).
+producto("Leche", frios, 1000).

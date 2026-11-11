@@ -1,0 +1,2 @@
+% R7. Esperado: invalido("R7: ...").
+verificar(capacidad(3000, 2), producto("Atun en lata", abarrotes, 140, no), [producto("Atun en lata", abarrotes, 140, no), producto("Atun en lata", abarrotes, 140, no)]).

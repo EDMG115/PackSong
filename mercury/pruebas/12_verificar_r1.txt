@@ -1,0 +1,2 @@
+% R1. Esperado: invalido("R1: ...").
+verificar(capacidad(3000, 6), producto("Manzanas", frutas_verduras, 800, no), [producto("Cloro 1 L", limpieza, 1100, no)]).

@@ -1,0 +1,2 @@
+% R5. Esperado: invalido("R5: ...").
+verificar(capacidad(3000, 6), producto("Arroz 1 kg", abarrotes, 1000, no), [producto("Atun en lata", abarrotes, 140, no)]).

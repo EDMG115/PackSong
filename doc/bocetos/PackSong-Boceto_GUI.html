@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Bocetos de la GUI - Empacador de productos (Java Swing)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #000; background: #fff; margin: 24px; }
+  h1 { font-size: 18px; }
+  h2 { font-size: 15px; margin: 32px 0 8px; }
+  p.nota { margin: 0 0 10px; }
+  .ventana { border: 2px solid #000; background: #fff; margin-bottom: 8px; }
+  .titulo { border-bottom: 2px solid #000; padding: 4px 8px; font-weight: bold; display: flex; justify-content: space-between; }
+  .cuerpo { padding: 12px; }
+  .menu { border-bottom: 1px solid #000; padding: 3px 8px; }
+  .menu span { margin-right: 16px; }
+  .grupo { border: 1px solid #000; padding: 10px; margin-bottom: 12px; position: relative; }
+  .grupo > .leyenda { position: absolute; top: -9px; left: 8px; background: #fff; padding: 0 4px; font-weight: bold; font-size: 13px; }
+  .fila { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
+  label { min-width: 90px; }
+  .campo { border: 1px solid #000; padding: 3px 6px; min-width: 150px; height: 24px; background: #fff; }
+  .campo.corto { min-width: 80px; }
+  .combo::after { content: "▼"; float: right; font-size: 10px; margin-left: 10px; }
+  .boton { border: 1px solid #000; padding: 4px 14px; background: #fff; display: inline-block; }
+  .check { display: inline-block; width: 13px; height: 13px; border: 1px solid #000; vertical-align: middle; margin-right: 4px; text-align: center; line-height: 11px; font-size: 11px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #000; padding: 3px 6px; text-align: left; }
+  th { font-weight: bold; }
+  .estado { border-top: 1px solid #000; padding: 3px 8px; font-size: 12px; }
+  .derecha { justify-content: flex-end; }
+  .bolsas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .bolsa { border: 1px solid #000; width: 200px; }
+  .bolsa .cab { border-bottom: 1px solid #000; padding: 3px 6px; font-weight: bold; }
+  .bolsa .pos { font-size: 11px; padding: 2px 6px; }
+  .bolsa .item { border-top: 1px dashed #000; padding: 3px 6px; }
+  .bolsa .pie { border-top: 1px solid #000; padding: 3px 6px; font-size: 12px; }
+  #v1 { width: 760px; } #v2 { width: 380px; } #v3 { width: 760px; } #v4 { width: 420px; } #v5 { width: 760px; }
+  .paquete { border: 2px solid #000; padding: 4px 8px; display: inline-block; margin: 3px; text-align: center; font-size: 12px; }
+  .arrastre { border-style: dashed; }
+  .zona { border: 1px dashed #000; min-height: 34px; margin: 4px; padding: 4px; font-size: 11px; text-align: center; }
+</style>
+</head>
+<body>
+
+<h1>Bocetos de la GUI (Java Swing) — Empacador de productos</h1>
+<p class="nota">Bocetos de baja fidelidad, sin diseño. Cada recuadro representa una ventana (JFrame o JDialog).</p>
+
+<!-- ============ VENTANA 1 ============ -->
+<h2>Ventana 1. Captura de productos (JFrame principal)</h2>
+<div class="ventana" id="v1">
+  <div class="titulo"><span>Empacador de productos</span><span>_ □ X</span></div>
+  <div class="menu"><span>Archivo</span><span>Bolsas</span><span>Ayuda</span></div>
+  <div class="cuerpo">
+    <div class="grupo">
+      <span class="leyenda">Nuevo producto</span>
+      <div class="fila">
+        <label>Nombre:</label><span class="campo">Leche 1 L</span>
+        <label>Categoría:</label><span class="campo combo">Fríos</span>
+      </div>
+      <div class="fila">
+        <label>Peso (g):</label><span class="campo corto">1000</span>
+        <label>Frágil:</label><span><span class="check"></span>Sí</span>
+        <span class="boton" style="margin-left:auto">Agregar</span>
+      </div>
+    </div>
+
+    <div class="grupo">
+      <span class="leyenda">Productos de la compra</span>
+      <table>
+        <tr><th>#</th><th>Nombre</th><th>Categoría</th><th>Peso (g)</th><th>Frágil</th></tr>
+        <tr><td>1</td><td>Cloro 1 L</td><td>Limpieza</td><td>1100</td><td>No</td></tr>
+        <tr><td>2</td><td>Pollo crudo</td><td>Carnes crudas</td><td>900</td><td>No</td></tr>
+        <tr><td>3</td><td>Manzanas</td><td>Frutas y verduras</td><td>800</td><td>No</td></tr>
+        <tr><td>4</td><td>Huevos (12)</td><td>Abarrotes</td><td>700</td><td>Sí</td></tr>
+        <tr><td>5</td><td>Leche 1 L</td><td>Fríos</td><td>1000</td><td>No</td></tr>
+        <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>
+      </table>
+      <div class="fila derecha" style="margin-top:8px">
+        <span class="boton">Eliminar seleccionado</span>
+        <span class="boton">Limpiar lista</span>
+      </div>
+    </div>
+
+    <div class="fila derecha">
+      <span class="boton">Configurar bolsa...</span>
+      <span class="boton">Modo juego</span>
+      <span class="boton"><b>Empacar</b></span>
+    </div>
+  </div>
+  <div class="estado">Productos: 5 &nbsp;|&nbsp; Peso total: 4500 g &nbsp;|&nbsp; Bolsa: 3000 g, máx. 6 productos</div>
+</div>
+
+<!-- ============ VENTANA 2 ============ -->
+<h2>Ventana 2. Configuración de la bolsa (JDialog)</h2>
+<div class="ventana" id="v2">
+  <div class="titulo"><span>Configurar bolsa</span><span>X</span></div>
+  <div class="cuerpo">
+    <div class="fila"><label style="min-width:170px">Límite de peso (g):</label><span class="campo corto">3000</span></div>
+    <div class="fila"><label style="min-width:170px">Máximo de productos:</label><span class="campo corto">6</span></div>
+    <div class="fila derecha" style="margin-top:12px">
+      <span class="boton">Aceptar</span><span class="boton">Cancelar</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ VENTANA 3 ============ -->
+<h2>Ventana 3. Resultado del empacado (JFrame / JDialog)</h2>
+<div class="ventana" id="v3">
+  <div class="titulo"><span>Resultado del empacado</span><span>_ □ X</span></div>
+  <div class="cuerpo">
+    <div class="fila">Bolsas utilizadas: <b>4</b> &nbsp;|&nbsp; Productos empacados: <b>5</b></div>
+    <div class="bolsas">
+      <div class="bolsa">
+        <div class="cab">Bolsa 1</div>
+        <div class="pos">(arriba)</div>
+        <div class="item">Cloro 1 L — 1100 g</div>
+        <div class="pos">(abajo)</div>
+        <div class="pie">Peso: 1100 / 3000 g<br>Productos: 1 / 6</div>
+      </div>
+      <div class="bolsa">
+        <div class="cab">Bolsa 2 (fríos)</div>
+        <div class="pos">(arriba)</div>
+        <div class="item">Leche 1 L — 1000 g</div>
+        <div class="pos">(abajo)</div>
+        <div class="pie">Peso: 1000 / 3000 g<br>Productos: 1 / 6</div>
+      </div>
+      <div class="bolsa">
+        <div class="cab">Bolsa 3</div>
+        <div class="pos">(arriba)</div>
+        <div class="item">Huevos (12) — 700 g [frágil]</div>
+        <div class="item">Pollo crudo — 900 g</div>
+        <div class="pos">(abajo)</div>
+        <div class="pie">Peso: 1600 / 3000 g<br>Productos: 2 / 6</div>
+      </div>
+      <div class="bolsa">
+        <div class="cab">Bolsa 4</div>
+        <div class="pos">(arriba)</div>
+        <div class="item">Manzanas — 800 g</div>
+        <div class="pos">(abajo)</div>
+        <div class="pie">Peso: 800 / 3000 g<br>Productos: 1 / 6</div>
+      </div>
+    </div>
+    <div class="fila derecha" style="margin-top:12px">
+      <span class="boton">Nueva compra</span><span class="boton">Regresar</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ VENTANA 4 ============ -->
+<h2>Ventana 4. Mensaje de error (JOptionPane)</h2>
+<div class="ventana" id="v4">
+  <div class="titulo"><span>Error</span><span>X</span></div>
+  <div class="cuerpo">
+    <div class="fila">[ ! ] &nbsp;El producto "Garrafón 20 L" (20000 g) rebasa el límite de peso de la bolsa (3000 g).</div>
+    <div class="fila derecha" style="margin-top:12px"><span class="boton">Aceptar</span></div>
+  </div>
+</div>
+
+<!-- ============ VENTANA 5 ============ -->
+<h2>Ventana 5. Modo juego: empacado manual arrastrando paquetes (JFrame)</h2>
+<div class="ventana" id="v5">
+  <div class="titulo"><span>Modo juego — Empaca tú la compra</span><span>_ □ X</span></div>
+  <div class="cuerpo">
+    <div class="fila" style="margin-bottom:16px">Aciertos: <b>2</b> &nbsp;|&nbsp; Errores: <b>1</b> &nbsp;|&nbsp; Productos por empacar: <b>3</b></div>
+
+    <div class="grupo">
+      <span class="leyenda">Productos por empacar (arrastra un paquete a una bolsa)</span>
+      <span class="paquete">Pollo crudo<br>Carnes crudas · 900 g</span>
+      <span class="paquete arrastre">Manzanas<br>Frutas y verduras · 800 g<br>(arrastrando →)</span>
+      <span class="paquete">Huevos (12)<br>Abarrotes · 700 g · frágil</span>
+    </div>
+
+    <div class="grupo">
+      <span class="leyenda">Bolsas</span>
+      <div class="bolsas">
+        <div class="bolsa">
+          <div class="cab">Bolsa 1</div>
+          <div class="zona">soltar aquí<br>[ X ] No se puede</div>
+          <div class="item">Cloro 1 L — 1100 g</div>
+          <div class="pie">Peso: 1100 / 3000 g<br>Productos: 1 / 6</div>
+        </div>
+        <div class="bolsa">
+          <div class="cab">Bolsa 2</div>
+          <div class="zona">soltar aquí</div>
+          <div class="item">Leche 1 L — 1000 g</div>
+          <div class="pie">Peso: 1000 / 3000 g<br>Productos: 1 / 6</div>
+        </div>
+        <div class="bolsa">
+          <div class="cab">+ Bolsa nueva</div>
+          <div class="zona">soltar aquí para abrir<br>una bolsa nueva</div>
+          <div class="pie">Peso: 0 / 3000 g<br>Productos: 0 / 6</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grupo">
+      <span class="leyenda">Mensaje</span>
+      Incorrecto: "Manzanas" no puede ir en la Bolsa 1 porque limpieza no va con frutas y verduras.
+    </div>
+
+    <div class="fila derecha">
+      <span class="boton">Reiniciar</span>
+      <span class="boton">Ver solución</span>
+      <span class="boton">Regresar</span>
+    </div>
+  </div>
+  <div class="estado">Cada vez que se suelta un paquete, el motor de Mercury comprueba si puede ir en esa bolsa.</div>
+</div>
+
+</body>
+</html>
