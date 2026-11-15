@@ -45,7 +45,7 @@ xcopy /e /i /y /q recursos build\classes >nul
 
 rem --- Empaquetar -------------------------------------------------
 if not exist ..\dist mkdir ..\dist
-"%JAR%" --create --file ..\dist\PackSong.jar --main-class packsong.PackSong -C build\classes .
+"%JAR%" --create --file ..\dist\PackSong.jar --main-class packsong.VentanaPrincipal -C build\classes .
 if errorlevel 1 goto :error
 
 echo.

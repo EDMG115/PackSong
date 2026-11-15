@@ -18,6 +18,6 @@ fi
 find src -name '*.java' > build/fuentes.txt
 javac --release 17 -encoding UTF-8 -Xlint:unchecked,deprecation,rawtypes -d build/classes @build/fuentes.txt
 cp -r recursos/. build/classes/
-"$JAR" --create --file ../dist/PackSong.jar --main-class packsong.PackSong -C build/classes .
+"$JAR" --create --file ../dist/PackSong.jar --main-class packsong.VentanaPrincipal -C build/classes .
 
 echo "GUI compilada: dist/PackSong.jar"

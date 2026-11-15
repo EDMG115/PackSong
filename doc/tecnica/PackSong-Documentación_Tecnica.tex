@@ -786,7 +786,8 @@ PackSong/
 |   |-- compilar.sh/.bat mmc --make --linkage static packsong
 |   `-- pruebas/         Consultas de prueba y probar.sh
 |-- gui/                 INTERFAZ GRÁFICA (Java Swing)
-|   |-- src/packsong/    PackSong.java + paquetes modelo, motor y ui
+|   |-- src/packsong/    6 clases: VentanaPrincipal, VentanaResultado,
+|   |                    VentanaJuego, PanelBolsa, Motor, Producto
 |   |-- recursos/        Icono de la aplicación
 |   `-- compilar.bat/.sh javac + jar -> dist/PackSong.jar
 |-- doc/
@@ -1244,39 +1245,31 @@ Ningún predicado es \texttt{nondet}: el motor nunca necesita retroceso entre pr
 \subsection{Implementación de la interfaz en Java}
 % ------------------------------------------------------------
 
-La interfaz se organizó en tres paquetes con responsabilidades separadas: \texttt{modelo} (datos), \texttt{motor} (comunicación con Mercury) y \texttt{ui} (ventanas). Así, las ventanas no saben cómo se habla con Mercury, y el puente no sabe nada de Swing.
+La interfaz se mantuvo deliberadamente sencilla: seis clases en un solo paquete (\texttt{packsong}). Su trabajo es capturar datos, enviarlos al motor y dibujar la respuesta; toda la lógica del problema está en Mercury.
 
 \begin{singlespace}
 \small
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.7cm}|L|}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.4cm}|L|}
 	\hline
 	\textbf{Clase} & \textbf{Qué hace, por qué y para qué} \\ \hline
-	\multicolumn{2}{|l|}{\textbf{Paquete \texttt{packsong.modelo}}: equivalentes en Java de los tipos de \texttt{tipos.m}} \\ \hline
-	\texttt{Categoria} & Enumerado con el átomo de Mercury y el nombre visible de cada categoría. Es el único lugar donde se relacionan ambos nombres. \\ \hline
-	\texttt{Producto}, \texttt{Capacidad}, \texttt{Bolsa} & \emph{Records} inmutables que validan sus datos al construirse. \texttt{aTermino()} escribe el término de Mercury, y escapa comillas y diagonales en las cadenas para que \texttt{io.read} no falle con nombres como \texttt{Vaso "grande"}. \\ \hline
-	\multicolumn{2}{|l|}{\textbf{Paquete \texttt{packsong.motor}}: puente con Mercury} \\ \hline
-	\texttt{MotorMercury} & Lanza \texttt{packsong.exe} con \texttt{ProcessBuilder}, escribe la consulta en su entrada estándar en UTF-8, la cierra y lee la salida. Lee la salida y los errores en hilos aparte para que el proceso nunca se bloquee, y pone un límite de 15~s. Agrega \texttt{C:\textbackslash msys64\textbackslash ucrt64\textbackslash bin} al PATH del proceso hijo por si el motor necesita las DLL de MSYS2. Localiza el ejecutable y recuerda la ubicación elegida por el usuario. Guarda una bitácora de cada intercambio. \\ \hline
-	\texttt{LectorTerminos}, \texttt{Termino} & Analizador descendente recursivo de la sintaxis de términos de Mercury (átomos, cadenas con todos sus escapes, enteros, listas y estructuras). Hace falta porque la respuesta de \texttt{io.write} es texto con esa sintaxis. \\ \hline
-	\texttt{Traductor} & Convierte \texttt{Termino} en objetos del modelo. Es la única clase que conoce la forma exacta de las respuestas: si el protocolo cambia, solo se modifica aquí. \\ \hline
-	\texttt{Veredicto}, \texttt{Intercambio}, \texttt{MotorException} & Resultado de \texttt{verificar}, registro de la bitácora y error. La excepción distingue los errores que reporta el motor (datos que no se pueden empacar) de las fallas técnicas (motor no encontrado, proceso que falla). \\ \hline
-	\texttt{ArchivoCompra} & Guarda y abre compras en el mismo formato de la consulta de empacado, para que un archivo guardado sirva como prueba del motor: \texttt{packsong < compra.compra}. \\ \hline
-	\multicolumn{2}{|l|}{\textbf{Paquete \texttt{packsong.ui}}: ventanas de la sección 8} \\ \hline
-	\texttt{VentanaPrincipal} & Ventana 1. Captura y valida el \emph{formato} de los productos (RF01--RF03), configura la bolsa (RF04), empaca (RF05--RF08), inicia una compra nueva (RF09) y abre el modo juego. Las consultas al motor se hacen con \texttt{SwingWorker} para no congelar la ventana. \\ \hline
-	\texttt{DialogoCapacidad} & Ventana 2. Selectores numéricos que solo admiten valores válidos. \\ \hline
-	\texttt{VentanaResultado} & Ventana 3. Una \texttt{VistaBolsa} por bolsa y una pestaña con el texto enviado y recibido de Mercury. \\ \hline
-	\texttt{VentanaJuego} & Ventana 5 (RF10--RF12). Al soltar un paquete envía una consulta \texttt{verificar} y aplica el veredicto; no contiene ninguna regla. Lleva el marcador, reinicia la partida y muestra la solución. \\ \hline
-	\texttt{VistaBolsa}, \texttt{Paquete} & Componentes dibujados con Java2D: la bolsa con sus productos apilados de abajo hacia arriba y el paquete arrastrable. El arrastre usa \texttt{TransferHandler}, el mecanismo estándar de Swing. \\ \hline
-	\texttt{DialogoBitacora}, \texttt{Dialogos}, \texttt{Estilo}, \texttt{WrapLayout}, \texttt{ModeloTablaProductos} & Bitácora de consultas, ayuda de reglas y créditos, colores y fuentes comunes, acomodo de paquetes en filas y modelo de la tabla de productos. \\ \hline
+	\texttt{Producto} & \emph{Record} equivalente al tipo \texttt{producto} de \texttt{tipos.m}. Contiene el enumerado \texttt{Categoria}, que relaciona cada categoría con su átomo de Mercury (\texttt{frutas\_verduras}), su nombre visible y su color. El método \texttt{aTermino()} escribe el producto como término de Mercury y escapa comillas y diagonales del nombre para que \texttt{io.read} no falle. \\ \hline
+	\texttt{Motor} & Puente con Mercury. \texttt{empacar()} y \texttt{verificar()} arman la consulta, ejecutan \texttt{packsong.exe} con \texttt{ProcessBuilder}, le escriben la consulta por su entrada estándar, la cierran y leen la salida. Incluye un lector pequeño de la sintaxis de términos (átomos, estructuras, cadenas, enteros y listas), necesario porque el motor responde con \texttt{io.write}. Si la respuesta es \texttt{error("...")} lanza una excepción con ese mensaje. Guarda el último texto enviado y recibido para mostrarlo al usuario. \\ \hline
+	\texttt{VentanaPrincipal} & Ventana 1 y punto de entrada (\texttt{main}). Captura y valida el \emph{formato} de los productos (RF01--RF03), configura la bolsa con un cuadro de diálogo de dos selectores (RF04), empaca (RF05--RF08), inicia una compra nueva (RF09) y abre el modo juego. También muestra la ayuda de reglas y los créditos. \\ \hline
+	\texttt{VentanaResultado} & Ventana 3. Un \texttt{PanelBolsa} por bolsa y una pestaña con el texto enviado y recibido de Mercury. \\ \hline
+	\texttt{VentanaJuego} & Ventana 5 (RF10--RF12). Cada paquete es una etiqueta que se arrastra con \texttt{TransferHandler}, el mecanismo estándar de Swing; al soltarla sobre una bolsa se llama a \texttt{Motor.verificar()} y se aplica la respuesta. No contiene ninguna regla. Lleva el marcador, reinicia la partida y muestra la solución. \\ \hline
+	\texttt{PanelBolsa} & Componente dibujado con Java2D: una bolsa con sus productos apilados de abajo hacia arriba, con el color de su categoría, y el peso y la cantidad usados. Lo comparten el resultado y el modo juego. \\ \hline
 \end{tabularx}
 \end{singlespace}
+
+Las bolsas se representan simplemente como \texttt{List<List<Producto>{}>}: cada bolsa es la lista de su contenido de abajo hacia arriba, igual que en el motor. La capacidad son dos enteros de la ventana principal.
 
 \subsubsection{Flujo de una consulta}
 
 \begin{enumerate}
-	\item El usuario presiona \emph{Empacar} o suelta un paquete. La ventana valida el formato y crea un \texttt{SwingWorker}.
-	\item En segundo plano, \texttt{MotorMercury} arma el texto con \texttt{aTermino()}, inicia \texttt{packsong.exe}, le escribe la consulta y cierra su entrada.
-	\item Mercury responde y termina. \texttt{LectorTerminos} analiza la salida y \texttt{Traductor} la convierte en \texttt{Bolsa} o \texttt{Veredicto}; si la respuesta es \texttt{error(...)}, lanza \texttt{MotorException}.
-	\item De vuelta en el hilo de Swing, la ventana muestra el resultado o el error.
+	\item El usuario presiona \emph{Empacar} o suelta un paquete. La ventana valida el formato y llama a \texttt{Motor}.
+	\item \texttt{Motor} arma el texto con \texttt{aTermino()}, inicia \texttt{packsong.exe}, le escribe la consulta y cierra su entrada.
+	\item Mercury responde y termina. \texttt{Motor} lee la salida y la convierte en bolsas o en el motivo del rechazo; si la respuesta es \texttt{error(...)}, lanza una excepción con ese mensaje.
+	\item La ventana muestra el resultado o el error.
 \end{enumerate}
 
 Iniciar un proceso por consulta cuesta entre 50 y 200~ms, que no se nota en la interfaz. A cambio, cada consulta es independiente: el motor no guarda estado entre llamadas, igual que una función pura.
@@ -1315,7 +1308,7 @@ El protocolo final es el planeado en la sección~\ref{sec:comunicacion}, con est
 	\textbf{Cambio} & \textbf{Motivo} \\ \hline
 	\texttt{invalido("R1: ...")} incluye la regla y los dos productos que chocan & El modo juego debe explicar el motivo (RF11); citar la regla relaciona el mensaje con esta documentación. \\ \hline
 	\texttt{verificar} también puede responder \texttt{error("...")} & Por si llegan datos imposibles (peso no positivo, capacidad cero). \\ \hline
-	Se aceptan comentarios \texttt{\%} y términos en varias líneas & Los da gratis \texttt{io.read}; permiten archivos de compra legibles. \\ \hline
+	Se aceptan comentarios \texttt{\%} y términos en varias líneas & Los da gratis \texttt{io.read}; permiten archivos de prueba legibles. \\ \hline
 	\texttt{error(...)} también para \texttt{eof} y términos mal escritos & El motor siempre contesta algo que la interfaz pueda mostrar. \\ \hline
 \end{tabularx}
 \end{singlespace}
@@ -1350,7 +1343,8 @@ MODO JUEGO     Java -> Mercury
 
 \begin{itemize}
 	\item \textbf{Proceso hijo en lugar de \texttt{foreign\_export}.} Se descartó el destino Java de Mercury porque obliga a compilar la biblioteca de Mercury para ese destino. Con un ejecutable independiente basta el destino C, que es el que se instaló, y el motor se puede probar solo.
-	\item \textbf{Reglas solo en Mercury.} La interfaz valida únicamente el formato de los datos. Las reglas, el reparto y la comprobación del modo juego están en el motor, que es lo que el proyecto busca mostrar. La tabla de compatibilidad que aparece en \emph{Ayuda} es texto fijo copiado de la tabla~\ref{tab:compat}; no se usa para decidir nada.
+	\item \textbf{Reglas solo en Mercury.} La interfaz valida únicamente el formato de los datos. Las reglas, el reparto y la comprobación del modo juego están en el motor, que es lo que el proyecto busca mostrar. El texto de las reglas que aparece en \emph{Ayuda} es solo informativo; no se usa para decidir nada.
+	\item \textbf{Interfaz sencilla.} Seis clases en un solo paquete, sin hilos ni configuraciones adicionales. Cada consulta tarda menos de un segundo, así que se hace directamente desde la ventana.
 	\item \textbf{El reparto reutiliza \texttt{verificar/4}.} Las mismas reglas para ambos modos, sin duplicar código.
 	\item \textbf{El modo juego pide primero el empacado automático.} Si la compra no se puede empacar, el juego no se podría terminar; además, la respuesta sirve para \emph{Ver solución}.
 	\item \textbf{Enlace estático} (\texttt{-{}-linkage static}). El \texttt{packsong.exe} resultante no depende de las DLL de MSYS2.
@@ -1400,8 +1394,7 @@ Pruebas de la interfaz:
 	G4 & Cambiar la bolsa a 1500 g y empacar el ejemplo & Más bolsas; ninguna rebasa 1500 g (RF04, RF06) & \\ \hline
 	G5 & Modo juego: soltar manzanas en la bolsa del cloro & Se rechaza con R1; el contador de errores sube y el paquete regresa a la lista (RF11, RF12) & \\ \hline
 	G6 & Modo juego: terminar la partida & Cuadro de fin con aciertos, errores y comparación de bolsas & \\ \hline
-	G7 & Guardar una compra, cerrar y abrirla & Se recupera la misma lista y capacidad & \\ \hline
-	G8 & Ejecutar sin \texttt{packsong.exe} & Barra de estado en rojo; al empacar se ofrece ubicar el motor & \\ \hline
+	G7 & Ejecutar sin \texttt{packsong.exe} & La barra de estado dice \emph{Motor: no encontrado}; al empacar se muestra el error & \\ \hline
 \end{tabularx}
 \end{singlespace}
 
@@ -1421,7 +1414,7 @@ Pruebas de la interfaz:
 	\item Somogyi, Z., Henderson, F. y Conway, T. (1996). The execution algorithm of Mercury, an efficient purely declarative logic programming language. \emph{Journal of Logic Programming}, 29(1--3), 17--64.
 	\item Russell, S. y Norvig, P. (2021). \emph{Artificial Intelligence: A Modern Approach} (4.ª ed.). Pearson. Cap.~9: inferencia en lógica de primer orden y conversión a forma normal conjuntiva.
 	\item Lloyd, J. W. (1987). \emph{Foundations of Logic Programming} (2.ª ed.). Springer. Resolución SLD y negación como fallo.
-	\item Oracle. \emph{Java SE 17 API Specification}: \texttt{java.lang.ProcessBuilder}, \texttt{javax.swing.SwingWorker}, \texttt{javax.swing.TransferHandler}. \texttt{https://docs.oracle.com/en/java/javase/17/docs/api/}
+	\item Oracle. \emph{Java SE 17 API Specification}: \texttt{java.lang.ProcessBuilder}, \texttt{javax.swing.TransferHandler}. \texttt{https://docs.oracle.com/en/java/javase/17/docs/api/}
 	\item MSYS2. \emph{MSYS2 Environments}. \texttt{https://www.msys2.org/docs/environments/}
 \end{enumerate}
 

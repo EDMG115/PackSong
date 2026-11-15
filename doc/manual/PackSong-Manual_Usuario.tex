@@ -6,7 +6,7 @@
 %   img/*.png                         capturas de la GUI (incluidas)
 %   ../img/PORTADA-Logo_tecnm.png     logotipos de la portada (opcionales:
 %   ../img/PORTADA-Logo_TECII.png     si no están, se omiten)
-%   ../../gui/recursos/packsong/ui/icono.png   icono de la aplicación
+%   ../../gui/recursos/packsong/icono.png   icono de la aplicación
 % ============================================================
 \documentclass[12pt,a4paper]{article}
 
@@ -37,7 +37,7 @@
 \usetikzlibrary{positioning,arrows.meta}
 \usepackage[hidelinks]{hyperref}
 
-\graphicspath{{img/}{../img/}{../../gui/recursos/packsong/ui/}}
+\graphicspath{{img/}{../img/}{../../gui/recursos/packsong/}}
 
 % ---------- Formato de títulos (igual que la documentación técnica) ----------
 \titleformat{\section}[block]
@@ -290,7 +290,7 @@ mmc --version
 	\texttt{scripts/mmake: No such file or directory} al ejecutar \texttt{make} & \texttt{configure} no terminó bien, así que no generó los scripts. Resolver primero el error de \texttt{configure}. \\ \hline
 	Error de compilación en \texttt{mercury\_trace\_readline.c} & Falta \texttt{-{}-without-readline} en \texttt{configure}. \\ \hline
 	\texttt{mmc: command not found} & No se agregó \texttt{/c/mercury/bin} al PATH (paso 4). \\ \hline
-	Al ejecutar \texttt{packsong.exe} falta \texttt{libwinpthread-1.dll} & El motor se compiló sin \texttt{-{}-linkage static}. Usar el script \texttt{compilar.sh} del proyecto, que ya incluye esa opción, o agregar \texttt{C:\textbackslash msys64\textbackslash ucrt64\textbackslash bin} al PATH. La interfaz agrega esa carpeta automáticamente si existe. \\ \hline
+	Al ejecutar \texttt{packsong.exe} falta \texttt{libwinpthread-1.dll} & El motor se compiló sin \texttt{-{}-linkage static}. Usar el script \texttt{compilar.sh} del proyecto, que ya incluye esa opción, o agregar \texttt{C:\textbackslash msys64\textbackslash ucrt64\textbackslash bin} al PATH. \\ \hline
 \end{tabularx}
 \end{singlespace}
 
@@ -332,7 +332,7 @@ java -jar dist\PackSong.jar
 \end{verbatim}
 \end{singlespace}
 
-Al iniciar, la interfaz busca el motor \texttt{packsong.exe} en este orden: junto a \texttt{PackSong.jar}, en la carpeta \texttt{mercury} y en la carpeta \texttt{dist}. La esquina inferior derecha de la ventana principal indica si lo encontró (sección~\ref{sec:estado}). Si está en otro lugar, se indica con \menu{Ayuda}{Ubicar motor de Mercury\ldots}; la ubicación elegida se recuerda para la próxima vez.
+Al iniciar, la interfaz busca el motor \texttt{packsong.exe} en la carpeta actual y en las carpetas \texttt{dist} y \texttt{mercury}. Por eso conviene abrirla con \texttt{ejecutar.bat} o desde la carpeta raíz del proyecto. La barra de estado de la ventana principal indica si lo encontró (sección~\ref{sec:estado}).
 
 % ============================================================
 \section{Recorrido rápido}
@@ -404,17 +404,13 @@ Es la ventana con la que inicia la aplicación. Se divide en cinco zonas (figura
 \begin{tabularx}{\textwidth}{|l|l|L|}
 	\hline
 	\textbf{Opción} & \textbf{Atajo} & \textbf{Qué hace} \\ \hline
-	\menu{Archivo}{Nueva compra} & \tecla{Ctrl}+\tecla{N} & Borra la lista (pide confirmación) para empezar otra compra. Conserva la configuración de la bolsa. \\ \hline
-	\menu{Archivo}{Abrir compra\ldots} & \tecla{Ctrl}+\tecla{O} & Carga una compra guardada (sección~\ref{sec:archivos}). \\ \hline
-	\menu{Archivo}{Guardar compra\ldots} & \tecla{Ctrl}+\tecla{S} & Guarda la lista y la capacidad en un archivo \texttt{.compra}. \\ \hline
+	\menu{Archivo}{Nueva compra} & \tecla{Ctrl}+\tecla{N} & Borra la lista para empezar otra compra. Conserva la configuración de la bolsa. \\ \hline
 	\menu{Archivo}{Cargar compra de ejemplo} & & Llena la tabla con los cinco productos del ejemplo de la documentación. \\ \hline
-	\menu{Archivo}{Salir} & \tecla{Ctrl}+\tecla{Q} & Cierra la aplicación. \\ \hline
+	\menu{Archivo}{Salir} & & Cierra la aplicación. \\ \hline
 	\menu{Bolsas}{Configurar bolsa\ldots} & & Cambia el límite de peso y el máximo de productos. \\ \hline
 	\menu{Bolsas}{Empacar} & \tecla{F5} & Empacado automático. \\ \hline
 	\menu{Bolsas}{Modo juego} & \tecla{F6} & Abre el modo juego con la compra actual. \\ \hline
-	\menu{Ayuda}{Reglas de empacado} & \tecla{F1} & Muestra las reglas R1 a R7 y la tabla de compatibilidad. \\ \hline
-	\menu{Ayuda}{Bitácora del motor} & \tecla{Ctrl}+\tecla{B} & Muestra todas las consultas hechas a Mercury (sección~\ref{sec:bitacora}). \\ \hline
-	\menu{Ayuda}{Ubicar motor de Mercury\ldots} & & Permite elegir el archivo \texttt{packsong.exe}. \\ \hline
+	\menu{Ayuda}{Reglas de empacado} & \tecla{F1} & Muestra las reglas R1 a R7. \\ \hline
 	\menu{Ayuda}{Acerca de PackSong} & & Créditos del proyecto. \\ \hline
 \end{tabularx}
 \end{singlespace}
@@ -426,8 +422,8 @@ Es la ventana con la que inicia la aplicación. Se divide en cinco zonas (figura
 \begin{tabularx}{\textwidth}{|l|L|}
 	\hline
 	\textbf{Campo} & \textbf{Qué se escribe} \\ \hline
-	Nombre & Nombre del producto, de 1 a 40 caracteres. Por ejemplo: \emph{Leche 1 L}. \\ \hline
-	Categoría & Una de las seis categorías: Limpieza, Comida lista, Frutas y verduras, Carnes crudas, Fríos o Abarrotes. Cada una tiene un color que se repite en toda la aplicación. \\ \hline
+	Nombre & Nombre del producto. Por ejemplo: \emph{Leche 1 L}. \\ \hline
+	Categoría & Una de las seis categorías: Limpieza, Comida lista, Frutas y verduras, Carnes crudas, Fríos o Abarrotes. Cada una tiene un color que se usa en las bolsas y en los paquetes del modo juego. \\ \hline
 	Peso (g) & Peso en gramos, como número entero mayor que cero. Por ejemplo: \texttt{1000}. \\ \hline
 	Frágil & Marcar la casilla si el producto se daña con peso encima (huevos, vidrio, pan delicado). \\ \hline
 \end{tabularx}
@@ -441,7 +437,6 @@ Antes de agregar, la interfaz revisa el \emph{formato} de los datos. Si algo est
 
 \begin{itemize}
 	\item \emph{Escribe el nombre del producto.} El nombre está vacío.
-	\item \emph{El nombre no puede tener más de 40 caracteres.}
 	\item \emph{El peso debe ser un número entero de gramos, por ejemplo 1000.} Se escribieron letras, decimales o nada.
 	\item \emph{El peso debe ser mayor que cero.}
 \end{itemize}
@@ -457,21 +452,21 @@ Antes de agregar, la interfaz revisa el \emph{formato} de los datos. Si algo est
 
 \subsection{Tabla de productos}
 
-La tabla muestra el número, nombre, categoría (con su color), peso y fragilidad de cada producto, en el orden en que se capturaron.
+La tabla muestra el número, nombre, categoría, peso y fragilidad de cada producto, en el orden en que se capturaron.
 
 \begin{itemize}
-	\item \boton{Eliminar seleccionado} (o \tecla{Supr}) quita el producto marcado en la tabla.
+	\item \boton{Eliminar seleccionado} quita el producto marcado en la tabla.
 	\item \boton{Limpiar lista} quita todos los productos, después de confirmar.
 \end{itemize}
 
 \subsection{Barra de estado}
 \label{sec:estado}
 
-A la izquierda muestra el número de productos, el peso total y la capacidad de la bolsa configurada. A la derecha indica el estado del motor:
+Muestra el número de productos, el peso total, la capacidad de la bolsa configurada y el estado del motor:
 
 \begin{itemize}
-	\item \textcolor{green!50!black}{$\bullet$ Motor Mercury listo}: se encontró \texttt{packsong.exe}. Al pasar el ratón encima se ve su ubicación.
-	\item \textcolor{red!70!black}{$\bullet$ Motor Mercury no encontrado}: hay que compilarlo o indicar dónde está (figura~\ref{fig:sin-motor}).
+	\item \textbf{Motor: listo}: se encontró \texttt{packsong.exe}.
+	\item \textbf{Motor: no encontrado}: hay que compilarlo y dejarlo en la carpeta \texttt{dist} (figura~\ref{fig:sin-motor}).
 \end{itemize}
 
 \begin{figure}[H]
@@ -503,13 +498,13 @@ Todas las bolsas de una compra son iguales. Para cambiar sus límites se usa \bo
 \end{tabularx}
 \end{singlespace}
 
-Las flechas de cada campo suben o bajan el valor (de 100 en 100 para el peso). \boton{Restablecer} vuelve a los valores por omisión, \boton{Aceptar} aplica los cambios y \boton{Cancelar} (o \tecla{Esc}) los descarta. La nueva capacidad aparece en la barra de estado.
+Las flechas de cada campo suben o bajan el valor (de 100 en 100 para el peso). \boton{Aceptar} aplica los cambios y \boton{Cancelar} los descarta. La nueva capacidad aparece en la barra de estado.
 
 % ============================================================
 \section{Empacado automático}
 % ============================================================
 
-Al presionar \boton{Empacar}, la interfaz envía la compra al motor de Mercury. Mientras espera la respuesta, el cursor cambia a reloj y la barra de estado dice \emph{Consultando al motor de Mercury\ldots}; normalmente tarda menos de un segundo.
+Al presionar \boton{Empacar}, la interfaz envía la compra al motor de Mercury. Mientras espera la respuesta, el cursor cambia a reloj; normalmente tarda menos de un segundo.
 
 El motor reparte los productos con este método:
 
@@ -528,15 +523,13 @@ El motor reparte los productos con este método:
 	\label{fig:resultado}
 \end{figure}
 
-El encabezado indica cuántas bolsas se usaron, cuántos productos se empacaron y la capacidad usada. Debajo, cada bolsa se dibuja como una bolsa de papel:
+El encabezado indica cuántas bolsas se usaron y cuántos productos se empacaron. Debajo, cada bolsa se dibuja como una bolsa de papel:
 
 \begin{itemize}
 	\item Los productos se apilan \textbf{de abajo hacia arriba}, en el orden en que se meten. El de hasta abajo es el más pesado.
-	\item Cada producto se pinta con el color de su categoría, con su peso a la derecha.
-	\item Los productos frágiles tienen borde punteado y la marca \textcolor{red!70!black}{\textbf{FRÁGIL}}.
-	\item La etiqueta \emph{fríos} indica una bolsa que solo contiene productos fríos (regla R3).
-	\item Las dos barras inferiores muestran el uso del peso y de la cantidad. Son verdes por debajo del 80\,\%, ámbar entre el 80 y el 99\,\% y rojas cuando la bolsa está llena.
-	\item Al pasar el ratón sobre un producto se ve su detalle y su posición en la bolsa.
+	\item Cada producto se pinta con el color de su categoría, con su nombre y su peso.
+	\item Los productos frágiles tienen borde punteado y la marca \emph{(frágil)}.
+	\item Al pie de cada bolsa se indica el peso usado y la cantidad de productos, contra los límites configurados.
 \end{itemize}
 
 \subsection{Pestaña \emph{Intercambio con Mercury}}
@@ -554,7 +547,7 @@ Muestra exactamente qué texto le envió la interfaz al motor y qué le contest�
 
 \begin{itemize}
 	\item \boton{Nueva compra}: cierra el resultado y vacía la lista para capturar otra compra.
-	\item \boton{Regresar} (o \tecla{Esc}): cierra el resultado y conserva la lista.
+	\item \boton{Regresar}: cierra el resultado y conserva la lista.
 \end{itemize}
 
 La ventana de resultado no bloquea la principal: se pueden tener varios resultados abiertos para compararlos, por ejemplo con distintas capacidades de bolsa.
@@ -575,7 +568,7 @@ En el modo juego el usuario es el cerillito. Se abre con \boton{Modo juego} y us
 \subsection{Partes de la ventana}
 
 \begin{enumerate}
-	\item \textbf{Marcador}: aciertos, errores, productos por empacar y bolsas abiertas.
+	\item \textbf{Marcador}: aciertos, errores y productos por empacar.
 	\item \textbf{Productos por empacar}: cada producto es un paquete con el color de su categoría. Los frágiles tienen borde punteado.
 	\item \textbf{Bolsas}: las bolsas abiertas y, al final, la casilla punteada \textbf{+ Bolsa nueva}.
 	\item \textbf{Mensaje}: resultado del último movimiento, en verde si fue correcto o en rojo si no.
@@ -585,16 +578,15 @@ En el modo juego el usuario es el cerillito. Se abre con \boton{Modo juego} y us
 \subsection{Cómo se juega}
 
 \begin{enumerate}
-	\item Presionar el botón del ratón sobre un paquete y, sin soltarlo, arrastrarlo. La imagen del paquete sigue al cursor.
-	\item Al pasar sobre una bolsa, su borde se resalta en color carmesí.
+	\item Presionar el botón del ratón sobre un paquete y, sin soltarlo, arrastrarlo hasta una bolsa.
 	\item Soltar el paquete:
 	\begin{itemize}
 		\item sobre una bolsa abierta, para ponerlo \textbf{encima} de lo que ya tiene;
 		\item sobre \textbf{+ Bolsa nueva}, para abrir una bolsa con ese producto. Al inicio no hay bolsas, así que el primer paquete siempre va ahí.
 	\end{itemize}
-	\item El motor de Mercury revisa el movimiento. Mientras tanto los paquetes no se pueden arrastrar.
-	\item Si el movimiento es \textbf{válido}, el paquete queda en la bolsa, la bolsa parpadea en verde y se suma un acierto.
-	\item Si \textbf{no es válido}, el paquete se queda en la lista, la bolsa parpadea en rojo, se suma un error y el mensaje explica qué regla no se cumplió, por ejemplo:
+	\item El motor de Mercury revisa el movimiento.
+	\item Si el movimiento es \textbf{válido}, el paquete queda en la bolsa y se suma un acierto.
+	\item Si \textbf{no es válido}, el paquete se queda en la lista, se suma un error y el mensaje, en rojo, explica qué regla no se cumplió, por ejemplo:
 \end{enumerate}
 
 \begin{center}
@@ -628,7 +620,7 @@ Cuando ya no quedan paquetes, aparece un cuadro con los aciertos, los errores y 
 \begin{itemize}
 	\item \boton{Reiniciar}: regresa todos los paquetes a la lista y pone el marcador en cero.
 	\item \boton{Ver solución}: abre la ventana de resultado con el empacado automático, para compararlo con el propio. Se puede consultar en cualquier momento.
-	\item \boton{Regresar} (o \tecla{Esc}): cierra el modo juego.
+	\item \boton{Regresar}: cierra el modo juego.
 \end{itemize}
 
 % ============================================================
@@ -670,49 +662,27 @@ Estas son las reglas que aplica el motor, tanto en el empacado automático como 
 \end{table}
 
 % ============================================================
-\section{Archivos de compra}
-\label{sec:archivos}
+\section{Probar el motor sin la interfaz}
 % ============================================================
 
-Con \menu{Archivo}{Guardar compra\ldots} la lista de productos y la capacidad de la bolsa se guardan en un archivo de texto con extensión \texttt{.compra}. Con \menu{Archivo}{Abrir compra\ldots} se recuperan; esto reemplaza la lista actual y la capacidad configurada.
-
-El archivo usa el mismo formato que la consulta que recibe el motor, así que se puede leer y editar con cualquier editor de texto:
+El motor es un programa de consola: lee la consulta de su entrada estándar. Los archivos de la carpeta \texttt{mercury/pruebas} tienen consultas listas, con el mismo formato que envía la interfaz:
 
 \begin{singlespace}\footnotesize
 \begin{verbatim}
-% Compra guardada por PackSong.
-% Es la entrada del motor de Mercury: packsong < este_archivo
+% Ejemplo de la seccion 6.1. Esperado: 4 bolsas
 capacidad(3000, 6).
 producto("Cloro 1 L", limpieza, 1100, no).
 producto("Huevos (12)", abarrotes, 700, si).
 \end{verbatim}
 \end{singlespace}
 
-Las líneas que empiezan con \texttt{\%} son comentarios. Cada término termina en punto. Las categorías se escriben \texttt{limpieza}, \texttt{comida\_lista}, \texttt{frutas\_verduras}, \texttt{carnes\_crudas}, \texttt{frios} y \texttt{abarrotes}, y la fragilidad, \texttt{si} o \texttt{no}.
-
-Como el formato es el de la consulta, el archivo también sirve para probar el motor sin la interfaz, desde la terminal:
+Las líneas que empiezan con \texttt{\%} son comentarios y cada término termina en punto. Para ejecutar una consulta desde la terminal:
 
 \begin{singlespace}\footnotesize
 \begin{verbatim}
-dist/packsong.exe < mi_compra.compra
+dist/packsong.exe < mercury/pruebas/01_ejemplo.compra
 \end{verbatim}
 \end{singlespace}
-
-% ============================================================
-\section{Bitácora del motor}
-\label{sec:bitacora}
-% ============================================================
-
-\menu{Ayuda}{Bitácora del motor} (\tecla{Ctrl}+\tecla{B}) abre una ventana con todas las consultas que se hicieron a Mercury durante la sesión: cada empacado y cada movimiento del modo juego (figura~\ref{fig:bitacora}). Al elegir una consulta de la lista de la izquierda se ve su texto de entrada y de salida. La lista se actualiza sola mientras la ventana está abierta, así que se puede dejar a un lado mientras se juega para ver en vivo cada consulta \texttt{verificar}.
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=\textwidth]{bitacora.png}
-	\caption{Bitácora con un empacado y una verificación del modo juego.}
-	\label{fig:bitacora}
-\end{figure}
-
-\boton{Limpiar} borra la bitácora. En la barra inferior se ve la ubicación del motor que se está usando.
 
 % ============================================================
 \section{Mensajes de error}
@@ -733,11 +703,9 @@ Los errores se muestran en un cuadro de mensaje con el título \emph{Error}. Los
 	\textbf{Mensaje} & \textbf{Qué hacer} \\ \hline
 	La lista de productos está vacía. & Agregar al menos un producto antes de empacar o jugar. \\ \hline
 	El producto «X» (N g) rebasa el límite de peso de la bolsa (M g). & Ese producto no cabe en ninguna bolsa (R6). Aumentar el límite de peso en \boton{Configurar bolsa\ldots} o quitar el producto. \\ \hline
-	No se encontró el motor de Mercury (packsong.exe). & Compilar el motor (sección 3) o elegir su ubicación con \menu{Ayuda}{Ubicar motor de Mercury\ldots}. Al presionar \boton{Empacar} sin motor, PackSong ofrece buscarlo (figura~\ref{fig:motor-no}). \\ \hline
-	El motor terminó con código \ldots\ / Falta una DLL de MSYS2 & El ejecutable no encuentra \texttt{libwinpthread-1.dll}. Recompilar con \texttt{mercury/compilar.sh} (usa enlace estático) o instalar MSYS2 en \texttt{C:\textbackslash msys64}. \\ \hline
-	El motor tardó más de 15 s en responder y se detuvo. & El ejecutable elegido no es el motor de PackSong o el equipo está muy ocupado. Revisar la ubicación del motor. \\ \hline
-	Texto mal formado (línea N) \ldots & Al abrir un archivo \texttt{.compra}: hay un error de escritura en esa línea (falta un punto, una comilla o un argumento). \\ \hline
-	Consulta mal escrita / Producto mal escrito & El motor recibió texto que no es un término válido. Puede pasar si se editó a mano un archivo \texttt{.compra} y se envió al motor desde la terminal. \\ \hline
+	No se encontró el motor de Mercury (packsong.exe). & Compilar el motor (sección 3) y abrir la interfaz desde la carpeta del proyecto con \texttt{ejecutar.bat} (figura~\ref{fig:motor-no}). \\ \hline
+	Respuesta no válida del motor & El motor no pudo ejecutarse bien; el mensaje muestra lo que escribió. Si menciona \texttt{libwinpthread-1.dll}, recompilar con \texttt{mercury/compilar.sh}, que usa enlace estático. \\ \hline
+	Consulta mal escrita / Producto mal escrito & El motor recibió texto que no es un término válido. Puede pasar al probar el motor desde la terminal con un archivo editado a mano. \\ \hline
 \end{tabularx}
 \end{singlespace}
 
@@ -757,15 +725,10 @@ Los errores se muestran en un cuadro de mensaje con el título \emph{Error}. Los
 	\hline
 	\textbf{Teclas} & \textbf{Acción} \\ \hline
 	\tecla{Enter} (en Nombre o Peso) & Agregar el producto. \\ \hline
-	\tecla{Supr} (en la tabla) & Eliminar el producto seleccionado. \\ \hline
 	\tecla{F5} & Empacar. \\ \hline
 	\tecla{F6} & Modo juego. \\ \hline
 	\tecla{F1} & Reglas de empacado. \\ \hline
-	\tecla{Ctrl}+\tecla{N} / \tecla{O} / \tecla{S} & Nueva compra / Abrir / Guardar. \\ \hline
-	\tecla{Ctrl}+\tecla{B} & Bitácora del motor. \\ \hline
-	\tecla{Ctrl}+\tecla{Q} & Salir. \\ \hline
-	\tecla{Alt}+\tecla{N}, \tecla{C}, \tecla{P}, \tecla{F} & Ir a Nombre, Categoría, Peso o Frágil. \\ \hline
-	\tecla{Esc} & Cerrar el diálogo, el resultado o el modo juego. \\ \hline
+	\tecla{Ctrl}+\tecla{N} & Nueva compra. \\ \hline
 \end{tabularx}
 \end{singlespace}
 
@@ -783,6 +746,6 @@ Los errores se muestran en un cuadro de mensaje con el título \emph{Error}. Los
 
 \textbf{¿Necesito Mercury instalado para usar PackSong?} Solo para compilar el motor. Una vez que existe \texttt{packsong.exe}, basta con Java.
 
-\textbf{¿Cómo veo lo que hace Mercury?} En la pestaña \emph{Intercambio con Mercury} del resultado y en \menu{Ayuda}{Bitácora del motor}.
+\textbf{¿Cómo veo lo que hace Mercury?} En la pestaña \emph{Intercambio con Mercury} de la ventana de resultado, que muestra el texto enviado al motor y su respuesta.
 
 \end{document}

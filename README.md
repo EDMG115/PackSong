@@ -23,7 +23,8 @@ PackSong/
 │   ├── compilar.sh/.bat  mmc --make packsong
 │   └── pruebas/          Consultas de prueba (packsong < archivo)
 ├── gui/                  Interfaz (Java Swing, JDK 17+)
-│   ├── src/packsong/     PackSong.java, modelo/, motor/, ui/
+│   ├── src/packsong/     VentanaPrincipal (main), VentanaResultado,
+│   │                     VentanaJuego, PanelBolsa, Motor, Producto
 │   ├── recursos/         Icono
 │   └── compilar.bat/.sh
 ├── doc/
@@ -50,9 +51,8 @@ PackSong/
 
 3. **Ejecutar**: `ejecutar.bat` o `java -jar dist/PackSong.jar`.
 
-La GUI busca `packsong.exe` junto al JAR, en `mercury/` o en `dist/`; también
-se puede indicar con *Ayuda → Ubicar motor de Mercury…* o con
-`java -Dpacksong.motor=C:\ruta\packsong.exe -jar dist/PackSong.jar`.
+La GUI busca `packsong.exe` en la carpeta actual, en `dist/` y en `mercury/`,
+así que debe abrirse desde la carpeta del proyecto (como hace `ejecutar.bat`).
 
 La instalación de Mercury en Windows (MSYS2) se describe paso a paso en el
 manual de usuario (`doc/manual`).
