@@ -290,7 +290,7 @@ mmc --version
 	\texttt{scripts/mmake: No such file or directory} al ejecutar \texttt{make} & \texttt{configure} no terminó bien, así que no generó los scripts. Resolver primero el error de \texttt{configure}. \\ \hline
 	Error de compilación en \texttt{mercury\_trace\_readline.c} & Falta \texttt{-{}-without-readline} en \texttt{configure}. \\ \hline
 	\texttt{mmc: command not found} & No se agregó \texttt{/c/mercury/bin} al PATH (paso 4). \\ \hline
-	Al ejecutar \texttt{packsong.exe} falta \texttt{libwinpthread-1.dll} & El motor se compiló sin \texttt{-{}-linkage static}. Usar el script \texttt{compilar.sh} del proyecto, que ya incluye esa opción, o agregar \texttt{C:\textbackslash msys64\textbackslash ucrt64\textbackslash bin} al PATH. \\ \hline
+	Al ejecutar \texttt{packsong.exe} falta \texttt{libwinpthread-1.dll} & El motor se compiló sin \texttt{-{}-linkage static}. Volver a compilarlo con esa opción (paso 3) o agregar \texttt{C:\textbackslash msys64\textbackslash ucrt64\textbackslash bin} al PATH. \\ \hline
 \end{tabularx}
 \end{singlespace}
 
@@ -305,7 +305,7 @@ PackSong/
   mercury/         motor lógico (packsong.m, empacador.m, reglas.m, tipos.m)
   gui/             interfaz gráfica en Java
   doc/             documentación técnica y este manual
-  dist/            aquí quedan PackSong.jar y packsong.exe
+  dist/            aquí queda PackSong.jar
 \end{verbatim}
 \end{singlespace}
 
@@ -314,13 +314,13 @@ PackSong/
 \begin{singlespace}\footnotesize
 \begin{verbatim}
 cd /e/User/Documents/Edwin/Proyectos/PackSong/mercury
-./compilar.sh
+mmc --make --linkage static packsong
 \end{verbatim}
 \end{singlespace}
 
-El script ejecuta \texttt{mmc -{}-make -{}-linkage static packsong} y copia \texttt{packsong.exe} a la carpeta \texttt{dist}. Opcionalmente, \texttt{./pruebas/probar.sh} ejecuta el motor con todos los archivos de prueba y muestra sus respuestas.
+El comando compila los cuatro módulos y deja \texttt{packsong.exe} en la carpeta \texttt{mercury}. La opción \texttt{-{}-linkage static} hace que el ejecutable no dependa de las bibliotecas de MSYS2.
 
-\textbf{Interfaz.} En \texttt{cmd}, PowerShell o con doble clic, ejecutar \texttt{compilar.bat} en la carpeta raíz del proyecto. Compila la interfaz y deja \texttt{dist\textbackslash PackSong.jar}. Si encuentra el compilador de Mercury en el PATH, también compila el motor.
+\textbf{Interfaz.} En \texttt{cmd}, PowerShell o con doble clic, ejecutar \texttt{compilar.bat} en la carpeta raíz del proyecto. Compila la interfaz y deja \texttt{dist\textbackslash PackSong.jar}.
 
 \subsection{Paso 4: ejecutar}
 
@@ -466,7 +466,7 @@ Muestra el número de productos, el peso total, la capacidad de la bolsa configu
 
 \begin{itemize}
 	\item \textbf{Motor: listo}: se encontró \texttt{packsong.exe}.
-	\item \textbf{Motor: no encontrado}: hay que compilarlo y dejarlo en la carpeta \texttt{dist} (figura~\ref{fig:sin-motor}).
+	\item \textbf{Motor: no encontrado}: hay que compilarlo como se indica en el paso 3 (figura~\ref{fig:sin-motor}).
 \end{itemize}
 
 \begin{figure}[H]
@@ -665,22 +665,21 @@ Estas son las reglas que aplica el motor, tanto en el empacado automático como 
 \section{Probar el motor sin la interfaz}
 % ============================================================
 
-El motor es un programa de consola: lee la consulta de su entrada estándar. Los archivos de la carpeta \texttt{mercury/pruebas} tienen consultas listas, con el mismo formato que envía la interfaz:
+El motor es un programa de consola: lee la consulta de su entrada estándar. Se puede escribir una consulta en un archivo de texto, con el mismo formato que envía la interfaz, por ejemplo \texttt{compra.txt}:
 
 \begin{singlespace}\footnotesize
 \begin{verbatim}
-% Ejemplo de la seccion 6.1. Esperado: 4 bolsas
 capacidad(3000, 6).
 producto("Cloro 1 L", limpieza, 1100, no).
 producto("Huevos (12)", abarrotes, 700, si).
 \end{verbatim}
 \end{singlespace}
 
-Las líneas que empiezan con \texttt{\%} son comentarios y cada término termina en punto. Para ejecutar una consulta desde la terminal:
+Cada término termina en punto. Para ejecutar la consulta desde la terminal:
 
 \begin{singlespace}\footnotesize
 \begin{verbatim}
-dist/packsong.exe < mercury/pruebas/01_ejemplo.compra
+mercury/packsong.exe < compra.txt
 \end{verbatim}
 \end{singlespace}
 
@@ -704,7 +703,7 @@ Los errores se muestran en un cuadro de mensaje con el título \emph{Error}. Los
 	La lista de productos está vacía. & Agregar al menos un producto antes de empacar o jugar. \\ \hline
 	El producto «X» (N g) rebasa el límite de peso de la bolsa (M g). & Ese producto no cabe en ninguna bolsa (R6). Aumentar el límite de peso en \boton{Configurar bolsa\ldots} o quitar el producto. \\ \hline
 	No se encontró el motor de Mercury (packsong.exe). & Compilar el motor (sección 3) y abrir la interfaz desde la carpeta del proyecto con \texttt{ejecutar.bat} (figura~\ref{fig:motor-no}). \\ \hline
-	Respuesta no válida del motor & El motor no pudo ejecutarse bien; el mensaje muestra lo que escribió. Si menciona \texttt{libwinpthread-1.dll}, recompilar con \texttt{mercury/compilar.sh}, que usa enlace estático. \\ \hline
+	Respuesta no válida del motor & El motor no pudo ejecutarse bien; el mensaje muestra lo que escribió. Si menciona \texttt{libwinpthread-1.dll}, recompilar el motor con \texttt{-{}-linkage static}. \\ \hline
 	Consulta mal escrita / Producto mal escrito & El motor recibió texto que no es un término válido. Puede pasar al probar el motor desde la terminal con un archivo editado a mano. \\ \hline
 \end{tabularx}
 \end{singlespace}

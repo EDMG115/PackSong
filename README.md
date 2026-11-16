@@ -13,15 +13,13 @@ Chihuahua II.
 
 ```
 PackSong/
-├── compilar.bat          Compila la GUI (y el motor si hay Mercury en el PATH)
+├── compilar.bat          Compila la GUI
 ├── ejecutar.bat          Abre la aplicación
 ├── mercury/              Motor lógico (Mercury)
 │   ├── packsong.m        main/2: lee la consulta y escribe la respuesta
 │   ├── empacador.m       Reparto first-fit
 │   ├── reglas.m          Reglas R1–R7 y verificar/4
-│   ├── tipos.m           Tipos compartidos
-│   ├── compilar.sh/.bat  mmc --make packsong
-│   └── pruebas/          Consultas de prueba (packsong < archivo)
+│   └── tipos.m           Tipos compartidos
 ├── gui/                  Interfaz (Java Swing, JDK 17+)
 │   ├── src/packsong/     VentanaPrincipal (main), VentanaResultado,
 │   │                     VentanaJuego, PanelBolsa, Motor, Producto
@@ -32,7 +30,7 @@ PackSong/
 │   ├── manual/           Manual de usuario de la GUI (LaTeX) + capturas
 │   ├── bocetos/          Bocetos HTML de la GUI
 │   └── img/              Logotipos de la portada (agregar aquí)
-└── dist/                 Salida: PackSong.jar y packsong.exe (no se versiona)
+└── dist/                 Salida: PackSong.jar (no se versiona)
 ```
 
 ## Compilar y ejecutar
@@ -42,8 +40,8 @@ PackSong/
 
    ```sh
    export PATH=/c/mercury/bin:$PATH
-   cd mercury && ./compilar.sh          # deja dist/packsong.exe
-   ./pruebas/probar.sh                  # opcional: corre las pruebas
+   cd mercury
+   mmc --make --linkage static packsong   # deja mercury/packsong.exe
    ```
 
 2. **Interfaz (Java)** — en `cmd` o PowerShell: `compilar.bat`

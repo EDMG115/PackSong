@@ -14,7 +14,7 @@
 % Producto
 %---------------------------------------------------------------------------%
 
-% Son el nombre de las categorias definidas para el programa
+% Son el nombre de las categorías definidas para el programa
 :- type categoria
     --->    limpieza
     ;       comida_lista
@@ -23,8 +23,8 @@
     ;       frios
     ;       abarrotes.
 
-% Para la fragilidad en lugar de usar un booleano, se prefirio usar de esta forma
-% principalmente para que en la GUI se vea mas estetico, en lugar de true o false.
+% Para la fragilidad en lugar de usar un booleano, se prefirió usar de esta forma
+% principalmente para que en la GUI se vea más estético, en lugar de true o false.
 :- type fragil
     --->    si
     ;       no.
@@ -39,7 +39,7 @@
                 fragil      :: fragil
             ).
 
-% Nota: Se ven dos veces producto, el primer "type producto" se usa para definir el datos
+% Nota: Se ven dos veces producto, el primer "type producto" se usa para definir el dato
 % el segundo producto, es el constructor de dicho dato.
 
 %---------------------------------------------------------------------------%
@@ -47,9 +47,9 @@
 %---------------------------------------------------------------------------%
 
 
-% Tipo de dato donde se definen los límites de la bolsa. 
+% Tipo de dato donde se definen los límites de la bolsa.
 % Todas las bolsas de una compra comparten la misma capacidad.
-    
+
 :- type capacidad
     --->    capacidad(
                 peso_max        :: int,     % gramos
@@ -98,7 +98,7 @@
 :- pred es_fragil(producto::in) is semidet. % semidet, indica que nunca da varias respuestas.
 
 % Suma de los pesos de una lista de productos.
-    
+
 :- func peso_total(list(producto)) = int.
 
 %---------------------------------------------------------------------------%
@@ -109,7 +109,7 @@
 
 %---------------------------------------------------------------------------%
 
-% Definición del texto por categoria
+% Definición del texto por categoría
 
 nombre_categoria(limpieza) = "limpieza".
 nombre_categoria(comida_lista) = "comida lista".
@@ -123,7 +123,7 @@ nombre_categoria(abarrotes) = "abarrotes".
 es_fragil(Producto) :-
     Producto ^ fragil = si.
 
-% foldl recorre la lista acumulando, se utilizo para sumar los pesos 
+% foldl recorre la lista acumulando, se utilizó para sumar los pesos
 peso_total(Productos) = list.foldl(sumar_peso, Productos, 0).
 
 :- func sumar_peso(producto, int) = int.

@@ -81,7 +81,7 @@ class Motor {
     private static List<Object> consultar(String entrada) throws Exception {
         if (ejecutable == null) {
             throw new Exception("No se encontró el motor de Mercury (packsong.exe).\n"
-                    + "Compílalo con mercury/compilar.sh; debe quedar en la carpeta dist.");
+                    + "Compílalo en la carpeta mercury con: mmc --make --linkage static packsong");
         }
         Process proceso = new ProcessBuilder(ejecutable.getPath()).redirectErrorStream(true).start();
         try (OutputStream os = proceso.getOutputStream()) {
