@@ -1052,9 +1052,9 @@ $C_{22}$ y $C_{23}$ nunca se cumplen a la vez: si la bolsa acepta el producto se
 	\end{singlespace}
 \end{table}
 
-\subsubsection{Ejemplo de resolución SLD}
+\subsubsection{Ejemplo de resolución}
 
-Para ver cómo se usan las cláusulas, se demuestra por refutación que las manzanas (\texttt{frutas\_verduras}) y el cloro (\texttt{limpieza}) no van juntos. Se niega la consulta y se busca la cláusula vacía ($\square$):
+Para ver cómo se usan las cláusulas, realizo un ejemplo en el se utilizan las manzanas (\texttt{frutas\_verduras}) y el cloro (\texttt{limpieza}) de forma que no van juntos. Se niega la consulta y se busca la cláusula vacía ($\square$):
 
 
 \begin{figure}[H]
@@ -1066,7 +1066,7 @@ Para ver cómo se usan las cláusulas, se demuestra por refutación que las manz
 		fl/.style={-{Latex[length=2mm]}},
 		node distance=1.1cm]
 		\node[meta] (g0) {$\leftarrow \pr{NoJuntas}(\cte{frutas\_verduras}, \cte{limpieza})$};
-		\node[fallo, below left=1.1cm and -1.2cm of g0] (g1) {$\leftarrow \pr{Incomp}(\cte{frutas\_verduras}, \cte{limpieza})$\\[2pt]\textbf{falla}: ninguna cabeza unifica};
+		\node[fallo, below left=1.1cm and -1.2cm of g0] (g1) {$\leftarrow \pr{Incomp}(\cte{frutas\_verduras}, \cte{limpieza})$\\[2pt]\textbf{falla}: no se puede usar el algoritmo de unificacion};
 		\node[meta, below right=1.1cm and -2.2cm of g0, text width=5cm] (g2) {$\leftarrow \pr{Incomp}(\cte{limpieza}, \cte{frutas\_verduras})$};
 		\node[meta, below=of g2, text width=5cm] (g3) {$\leftarrow \pr{Alimento}(\cte{frutas\_verduras})$};
 		\node[meta, below=of g3, text width=1cm] (g4) {$\square$};
@@ -1076,11 +1076,11 @@ Para ver cómo se usan las cláusulas, se demuestra por refutación que las manz
 		\draw[fl] (g3) -- node[right]{\footnotesize $C_3$ (hecho)} (g4);
 	\end{tikzpicture}
 	\end{singlespace}
-	\caption{Árbol SLD de la consulta $\pr{NoJuntas}(\cte{frutas\_verduras}, \cte{limpieza})$.}
+	\caption{Árbol de la consulta $\pr{NoJuntas}(\cte{frutas\_verduras}, \cte{limpieza})$.}
 	\label{fig:sld}
 \end{figure}
 
-La primera rama ($C_{10}$) busca $\pr{Incomp}(\cte{frutas\_verduras}, \cte{limpieza})$, que no se puede demostrar, y falla. La segunda ($C_{11}$) invierte los argumentos, resuelve con la regla $C_1$ y termina con el hecho $C_3$ en la cláusula vacía: la consulta es verdadera, las manzanas no van con el cloro, y la regla que lo justifica es R1. Es el mismo razonamiento que hace el motor al rechazar ese movimiento en el modo juego. A diferencia de Prolog, Mercury no explora este árbol a ciegas: como los dos argumentos son de entrada (\texttt{in}), el compilador convierte las cláusulas de \texttt{incompatible/2} en una selección directa (\emph{switch}) sobre el primer argumento.
+La primera rama ($C_{10}$) busca $\pr{Incomp}(\cte{frutas\_verduras}, \cte{limpieza})$, que no se puede demostrar, y falla. La segunda ($C_{11}$) invierte los argumentos, resuelve con la regla $C_1$ y termina con el hecho $C_3$ en la cláusula vacía: la consulta es verdadera, las manzanas no van con el cloro, y la regla que lo justifica es R1. Es el mismo razonamiento que hace el motor en Mercury al rechazar ese movimiento en el modo juego. 
 
 % ------------------------------------------------------------
 \subsection{Implementación del motor en Mercury}
@@ -1112,7 +1112,7 @@ El motor se dividió en cuatro módulos (figura~\ref{fig:modulos}). Cada flecha 
 	\label{fig:modulos}
 \end{figure}
 
-\textbf{Por qué así.} La división sigue el planteamiento: datos, reglas, mecanismo de reparto y comunicación. Las reglas quedan en un módulo que no sabe nada de entrada y salida ni del algoritmo, así que las usan sin cambios tanto el empacado automático como el modo juego. El compilador de Mercury revisa que cada módulo importe solo lo que usa.
+Se realizo asi principalmente por temas de modularidad, de esta forma los datos, reglas, mecanismo de reparto y comunicación, estan claramente definidos. Las reglas quedan en un módulo que no sabe nada de entrada y salida ni del algoritmo, una ventaja de esto, es que de esta forma no se deben hacer cambios en el empacado automático o en el modo juego.
 
 \subsubsection{Módulo \texttt{tipos}}
 
@@ -1120,7 +1120,7 @@ El motor se dividió en cuatro módulos (figura~\ref{fig:modulos}). Cada flecha 
 
 \textbf{Por qué.} Mercury tiene tipos estáticos: cualquier error de tipo se detecta al compilar. Los constructores tienen exactamente los nombres que escribe la interfaz (\texttt{limpieza}, \texttt{si}, \texttt{producto/4}, \ldots), de modo que \texttt{io.read/3} convierte el texto recibido en valores de estos tipos sin programar un analizador.
 
-\textbf{Para qué.} El tipo \texttt{consulta} define el protocolo: su primer constructor, \texttt{capacidad/2}, indica un empacado; el segundo, \texttt{verificar/3}, una comprobación del modo juego. Mercury permite que \texttt{capacidad/2} sea constructor de dos tipos distintos; en cada uso, el tipo declarado decide cuál es.
+\textbf{Para qué.} El tipo \texttt{consulta} define si es el modo empaque o si es el modo juego. En su primer constructor (\texttt{capacidad}), indica un empacado, en el segundo, (\texttt{verificar}), una comprobación del modo juego. Mercury permite que \texttt{capacidad} sea constructor de dos tipos distintos.
 
 \begin{lstlisting}[language=Mercury]
 :- type producto
@@ -1135,8 +1135,6 @@ El motor se dividió en cuatro módulos (figura~\ref{fig:modulos}). Cada flecha 
     --->    capacidad(int, int)
     ;       verificar(capacidad, producto, list(producto)).
 \end{lstlisting}
-
-Los campos con nombre generan funciones de acceso: \texttt{Producto \^{} peso}. El peso total no se guarda en la bolsa: se calcula con \texttt{list.foldl} cuando hace falta, así nunca queda desactualizado.
 
 \subsubsection{Módulo \texttt{reglas}}
 
