@@ -2,9 +2,9 @@
 
 Sistema tipo *cerillito* que reparte una compra en bolsas respetando reglas de
 compatibilidad, acomodo y capacidad. La **lógica** está escrita en
-[Mercury](https://mercurylang.org) (lenguaje lógico-funcional) y la **interfaz
+Mercury  y la **interfaz
 gráfica** en Java Swing. Las dos partes se comunican por texto: la GUI lanza el
-motor de Mercury como proceso hijo y le envía términos por la entrada estándar.
+motor de Mercury y le envía términos.
 
 Proyecto de *Programación Lógica y Funcional* — TecNM, Instituto Tecnológico de
 Chihuahua II.
@@ -54,14 +54,3 @@ así que debe abrirse desde la carpeta del proyecto (como hace `ejecutar.bat`).
 
 La instalación de Mercury en Windows (MSYS2) se describe paso a paso en el
 manual de usuario (`doc/manual`).
-
-## Protocolo GUI ↔ motor
-
-```
-Empacado:   capacidad(3000, 6).               →  bolsa(1, [producto(...), ...]).
-            producto("Cloro 1 L", limpieza, 1100, no).     ...
-            ...                                   o  error("motivo").
-
-Modo juego: verificar(capacidad(3000, 6),     →  valido.
-                      producto(...), [...]).      o  invalido("R1: ...").
-```
