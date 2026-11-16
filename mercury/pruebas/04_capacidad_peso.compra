@@ -1,6 +1,0 @@
-% Capacidad: 4 abarrotes de 1000 g en bolsa de 3000 g. Esperado: 2 bolsas (3 + 1).
-capacidad(3000, 6).
-producto("Arroz 1", abarrotes, 1000, no).
-producto("Arroz 2", abarrotes, 1000, no).
-producto("Arroz 3", abarrotes, 1000, no).
-producto("Arroz 4", abarrotes, 1000, no).

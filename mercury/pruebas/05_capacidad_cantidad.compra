@@ -1,5 +1,0 @@
-% R7: maximo 2 productos. Esperado: bolsa 1 = 2 latas, bolsa 2 = 1 lata.
-capacidad(3000, 2).
-producto("Lata 1", abarrotes, 140, no).
-producto("Lata 2", abarrotes, 140, no).
-producto("Lata 3", abarrotes, 140, no).

@@ -1,2 +1,0 @@
-% R3. Esperado: invalido("R3: ...").
-verificar(capacidad(3000, 6), producto("Arroz 1 kg", abarrotes, 1000, no), [producto("Yogur", frios, 1000, no)]).

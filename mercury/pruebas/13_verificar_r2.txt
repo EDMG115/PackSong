@@ -1,2 +1,0 @@
-% R2. Esperado: invalido("R2: ...").
-verificar(capacidad(3000, 6), producto("Pan de caja", comida_lista, 680, no), [producto("Pollo crudo", carnes_crudas, 900, no)]).

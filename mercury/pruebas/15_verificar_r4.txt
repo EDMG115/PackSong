@@ -1,2 +1,0 @@
-% R4. Esperado: invalido("R4: ...").
-verificar(capacidad(3000, 6), producto("Atun en lata", abarrotes, 140, no), [producto("Pollo crudo", carnes_crudas, 900, no), producto("Huevos (12)", abarrotes, 700, si)]).

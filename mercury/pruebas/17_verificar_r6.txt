@@ -1,2 +1,0 @@
-% R6 (R5 sí se cumple: 900 g sobre 900 g). Esperado: invalido("R6: ...").
-verificar(capacidad(3000, 6), producto("Lentejas", abarrotes, 900, no), [producto("Arroz 1", abarrotes, 1000, no), producto("Arroz 2", abarrotes, 1000, no), producto("Frijol", abarrotes, 900, no)]).

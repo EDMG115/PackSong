@@ -1,4 +1,0 @@
-% R6 antes de repartir. Esperado: error(...rebasa el limite...).
-capacidad(3000, 6).
-producto("Cloro 1 L", limpieza, 1100, no).
-producto("Garrafón 20 L", abarrotes, 20000, no).

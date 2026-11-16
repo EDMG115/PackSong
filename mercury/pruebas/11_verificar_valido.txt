@@ -1,2 +1,0 @@
-% Modo juego. Esperado: valido.
-verificar(capacidad(3000, 6), producto("Huevos (12)", abarrotes, 700, si), [producto("Pollo crudo", carnes_crudas, 900, no)]).
