@@ -68,18 +68,18 @@
   \small\textbf{Nota.} #1}}\par\smallskip}
 
 % ============================================================
-% VARIABLES
+% VARIABLES DE LA PORTADA
 % ============================================================
 \newcommand{\Institucion}{TECNOLÓGICO NACIONAL DE MÉXICO}
 \newcommand{\Campus}{INSTITUTO TECNOLÓGICO DE CHIHUAHUA II}
 \newcommand{\Carrera}{INGENIERÍA EN SISTEMAS COMPUTACIONALES}
 \newcommand{\Materia}{PROGRAMACIÓN LÓGICA Y FUNCIONAL}
-\newcommand{\TipoTrabajo}{Manual de Usuario: PackSong, Empacador de Productos}
-\newcommand{\GrupoPeriodo}{GRUPO A -- PERIODO AGOSTO-DICIEMBRE 2026 -- UNIDAD 3} % <-- REVISAR
-\newcommand{\FechaEntrega}{17/10/2026}        % <-- REVISAR
-\newcommand{\Profesor}{PROF. JUANA GARCIA SEAÑEZ} % <-- REVISAR
-\newcommand{\LogoTecNM}{../img/PORTADA-Logo_tecnm.png}
-\newcommand{\LogoCampus}{../img/PORTADA-Logo_TECII.png}
+\newcommand{\TipoTrabajo}{PACKSONG}
+\newcommand{\GrupoPeriodo}{GRUPO A -- PERIODO AGOSTO-DICIEMBRE 2026 -- UNIDAD 3}
+\newcommand{\FechaEntrega}{17/10/2026}
+\newcommand{\Profesor}{MC. JESÚS ARTURO ALVARADO GRANADINO}
+\newcommand{\LogoTecNM}{PORTADA-Logo_tecnm.png}
+\newcommand{\LogoCampus}{PORTADA-Logo_TECII.png}
 
 \newcommand{\Integrantes}{%
 	\renewcommand{\arraystretch}{1.55}%
@@ -87,6 +87,8 @@
 		CARLOS VILLALOBOS GONZÁLEZ      & 23550322\\
 		EDWIN DAVID MORALES GUEVARA     & 23550323\\
 		CARLOS ALBERTO CERDA ALTAMIRANO & 23550348\\
+		ALBERTO JEREMOTH MAYEN PALMA    & 23550327\\
+		OSCAR ALEJANDRO MURGUÍA CHAVEZ  & 23550352\\
 	\end{tabular}%
 }
 
@@ -121,7 +123,7 @@
 	\vspace{2.9cm}
 	{\fontsize{13}{15.6}\selectfont \Integrantes\par}
 
-	\vspace{3.0cm}
+	\vspace{1.0cm}
 	{\fontsize{13}{13}\selectfont Fecha de entrega: \FechaEntrega\par}
 	\vspace{0.5cm}
 	{\fontsize{13}{13}\selectfont \Profesor\par}
@@ -145,10 +147,10 @@
 	\includegraphics[width=\linewidth]{icono.png}
 \end{minipage}\hfill
 \begin{minipage}{0.79\textwidth}
-\textbf{PackSong} es un empacador de productos tipo \emph{cerillito}: recibe la lista de productos de una compra y la reparte en bolsas, de modo que ninguna bolsa mezcle productos incompatibles, ninguna rebase su capacidad y lo pesado quede abajo y lo frágil arriba.
+\textbf{PackSong} es un empacador de productos tipo \emph{cerillito}, recibe la lista de productos de una compra y la reparte en bolsas, de modo que ninguna bolsa mezcle productos incompatibles, ninguna rebase su capacidad y lo pesado quede abajo y lo frágil arriba.
 \end{minipage}
 
-El programa tiene dos partes. La \textbf{interfaz gráfica}, hecha en Java Swing, es la que se describe en este manual: con ella se captura la compra, se configura la bolsa y se ven los resultados. El \textbf{motor lógico}, escrito en el lenguaje Mercury, es quien conoce las reglas de empacado y decide dónde va cada producto. La interfaz nunca decide nada por su cuenta: cada vez que necesita una respuesta, se la pregunta al motor.
+El programa tiene dos partes. La \textbf{interfaz gráfica}, hecha en Java Swing, es la que se describe en este manual, con ella se captura la compra, se configura la bolsa y se ven los resultados. El \textbf{motor lógico}, escrito en el lenguaje Mercury, es quien conoce las reglas de empacado y decide dónde va cada producto. La interfaz nunca decide nada por su cuenta, cada vez que necesita una respuesta, se la pregunta al motor.
 
 PackSong ofrece dos formas de trabajar:
 
@@ -156,19 +158,6 @@ PackSong ofrece dos formas de trabajar:
 	\item \textbf{Empacado automático.} El motor reparte toda la compra y muestra las bolsas resultantes.
 	\item \textbf{Modo juego.} El usuario empaca a mano arrastrando cada producto a una bolsa; el motor revisa cada movimiento y explica por qué no se puede cuando hay un error.
 \end{itemize}
-
-\subsection{Convenciones de este manual}
-
-\begin{singlespace}
-\begin{tabularx}{\textwidth}{|l|L|}
-	\hline
-	\textbf{Notación} & \textbf{Significado} \\ \hline
-	\boton{Empacar} & Botón de la interfaz. \\ \hline
-	\menu{Archivo}{Nueva compra} & Opción \emph{Nueva compra} del menú \emph{Archivo}. \\ \hline
-	\tecla{Ctrl}+\tecla{N} & Combinación de teclas. \\ \hline
-	\texttt{texto fijo} & Comandos, nombres de archivo o texto que se escribe tal cual. \\ \hline
-\end{tabularx}
-\end{singlespace}
 
 % ============================================================
 \section{Requisitos}
@@ -178,11 +167,10 @@ PackSong ofrece dos formas de trabajar:
 \begin{tabularx}{\textwidth}{|l|L|}
 	\hline
 	\textbf{Elemento} & \textbf{Requisito} \\ \hline
-	Sistema operativo & Windows 10 u 11 de 64 bits (también funciona en Linux y macOS si se compila ahí el motor). \\ \hline
-	Java & JDK 17 o superior (para compilar la interfaz). Para solo ejecutarla basta un JRE 17+. \\ \hline
+	Sistema operativo & Windows 10 u 11 de 64 bits (también funciona en Linux y macOS siempre y cuando se pueda compilar ahí el motor). \\ \hline
+	Java & JDK 17 o superior (para compilar la interfaz). \\ \hline
 	Mercury & Compilador de Mercury 22.01 o superior, solo para compilar el motor. El ejecutable que produce (\texttt{packsong.exe}) ya no necesita Mercury. \\ \hline
 	MSYS2 & Entorno UCRT64 con GCC, necesario para compilar Mercury y el motor en Windows. \\ \hline
-	Pantalla & 1024 $\times$ 768 o mayor. \\ \hline
 \end{tabularx}
 \end{singlespace}
 
@@ -190,11 +178,11 @@ PackSong ofrece dos formas de trabajar:
 \section{Instalación}
 % ============================================================
 
-La instalación tiene cuatro pasos: preparar MSYS2, compilar e instalar Mercury, compilar PackSong y ejecutarlo. Los dos primeros solo se hacen una vez por computadora.
+La instalación tiene cuatro pasos: preparar MSYS2, compilar e instalar Mercury, compilar PackSong y ejecutarlo. Los dos primeros solo se hacen una vez por computadora, esto porque Mercury permite generar un .exe una vez compilado el código.
 
 \subsection{Paso 1: MSYS2 y el compilador de C}
 
-Mercury no genera código máquina directamente: traduce el programa a C y usa GCC para obtener el ejecutable. En Windows, GCC se obtiene con MSYS2.
+Mercury no genera código máquina directamente, lo que hace es traducir el programa a C y usa GCC para obtener el ejecutable. En Windows, GCC se obtiene con MSYS2.
 
 \begin{enumerate}
 	\item Descargar e instalar MSYS2 desde \texttt{https://www.msys2.org} en la carpeta propuesta, \texttt{C:\textbackslash msys64}.
@@ -268,7 +256,7 @@ make PARALLEL=-j4 install
 \end{singlespace}
 
 \begin{enumerate}[resume]
-	\item Agregar Mercury al PATH de la terminal y comprobar la instalación. Para no repetir la primera línea cada vez, se puede agregar al final del archivo \texttt{\textasciitilde/.bashrc}.
+	\item Agregar Mercury al PATH de la terminal y comprobar la instalación. Para no repetir la primera línea cada vez.
 \end{enumerate}
 
 \begin{singlespace}\footnotesize
@@ -280,19 +268,6 @@ mmc --version
 
 \nota{Dentro de MSYS2 el compilador se llama \texttt{mmc}. En \texttt{cmd} o PowerShell se llama \texttt{mercury}, porque en Windows \texttt{mmc} es la Consola de Administración de Microsoft.}
 
-\subsubsection*{Problemas comunes al instalar Mercury}
-
-\begin{singlespace}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{5.2cm}|L|}
-	\hline
-	\textbf{Mensaje} & \textbf{Causa y solución} \\ \hline
-	\texttt{configure: error: C compiler cannot create executables} & La terminal se abrió antes de instalar GCC, se está usando otra terminal que no es UCRT64, o el antivirus bloqueó el programa de prueba. Cerrar la terminal, abrir una nueva \emph{MSYS2 UCRT64}, verificar con \texttt{which gcc} que responda \texttt{/ucrt64/bin/gcc} y volver a ejecutar \texttt{./configure}. \\ \hline
-	\texttt{scripts/mmake: No such file or directory} al ejecutar \texttt{make} & \texttt{configure} no terminó bien, así que no generó los scripts. Resolver primero el error de \texttt{configure}. \\ \hline
-	Error de compilación en \texttt{mercury\_trace\_readline.c} & Falta \texttt{-{}-without-readline} en \texttt{configure}. \\ \hline
-	\texttt{mmc: command not found} & No se agregó \texttt{/c/mercury/bin} al PATH (paso 4). \\ \hline
-	Al ejecutar \texttt{packsong.exe} falta \texttt{libwinpthread-1.dll} & El motor se compiló sin \texttt{-{}-linkage static}. Volver a compilarlo con esa opción (paso 3) o agregar \texttt{C:\textbackslash msys64\textbackslash ucrt64\textbackslash bin} al PATH. \\ \hline
-\end{tabularx}
-\end{singlespace}
 
 \subsection{Paso 3: compilar PackSong}
 
@@ -342,10 +317,10 @@ Para empacar una compra en menos de un minuto:
 
 \begin{enumerate}
 	\item Abrir PackSong.
-	\item Elegir \menu{Archivo}{Cargar compra de ejemplo}, o capturar los productos uno por uno (sección~\ref{sec:captura}).
-	\item Presionar \boton{Empacar} (o \tecla{F5}).
+	\item Elegir Archivo $\rightarrow$ Cargar compra de ejemplo, o capturar los productos uno por uno (sección~\ref{sec:captura}).
+	\item Presionar \boton{Empacar}.
 	\item Revisar las bolsas en la ventana de resultado.
-	\item Para jugar, presionar \boton{Modo juego} (o \tecla{F6}) y arrastrar cada paquete a una bolsa.
+	\item Para jugar, presionar \boton{Modo juego} y arrastrar cada paquete a una bolsa.
 \end{enumerate}
 
 La figura~\ref{fig:flujo-uso} resume cómo se relacionan las ventanas.
@@ -357,10 +332,10 @@ La figura~\ref{fig:flujo-uso} resume cómo se relacionan las ventanas.
 		v/.style={draw, rounded corners, fill=carmesi!6, minimum height=1cm, text width=3.2cm, align=center},
 		fl/.style={-{Latex[length=2mm]}}]
 		\node[v] (p) {\textbf{Ventana principal}\\captura de productos};
-		\node[v, above right=0.2cm and 1.6cm of p] (c) {Configurar bolsa};
-		\node[v, right=1.6cm of p] (r) {Resultado del empacado};
-		\node[v, below right=0.2cm and 1.6cm of p] (j) {Modo juego};
-		\node[v, right=1.2cm of j] (s) {Solución\\(resultado)};
+		\node[v, above right=0.1cm and 2cm of p] (c) {Configurar bolsa};
+		\node[v, right=2cm of p] (r) {Resultado del empacado};
+		\node[v, below right=0.1cm and 2cm of p] (j) {Modo juego};
+		\node[v, right=2.2cm of j] (s) {Solución\\(resultado)};
 		\draw[fl] (p) -- node[above, sloped]{\footnotesize Configurar} (c);
 		\draw[fl] (p) -- node[above]{\footnotesize Empacar} (r);
 		\draw[fl] (p) -- node[below, sloped]{\footnotesize Modo juego} (j);
@@ -401,17 +376,17 @@ Es la ventana con la que inicia la aplicación. Se divide en cinco zonas (figura
 \end{figure}
 
 \begin{singlespace}
-\begin{tabularx}{\textwidth}{|l|l|L|}
+\begin{tabularx}{\textwidth}{|l|L|}
 	\hline
-	\textbf{Opción} & \textbf{Atajo} & \textbf{Qué hace} \\ \hline
-	\menu{Archivo}{Nueva compra} & \tecla{Ctrl}+\tecla{N} & Borra la lista para empezar otra compra. Conserva la configuración de la bolsa. \\ \hline
-	\menu{Archivo}{Cargar compra de ejemplo} & & Llena la tabla con los cinco productos del ejemplo de la documentación. \\ \hline
-	\menu{Archivo}{Salir} & & Cierra la aplicación. \\ \hline
-	\menu{Bolsas}{Configurar bolsa\ldots} & & Cambia el límite de peso y el máximo de productos. \\ \hline
-	\menu{Bolsas}{Empacar} & \tecla{F5} & Empacado automático. \\ \hline
-	\menu{Bolsas}{Modo juego} & \tecla{F6} & Abre el modo juego con la compra actual. \\ \hline
-	\menu{Ayuda}{Reglas de empacado} & \tecla{F1} & Muestra las reglas R1 a R7. \\ \hline
-	\menu{Ayuda}{Acerca de PackSong} & & Créditos del proyecto. \\ \hline
+	\textbf{Opción} & \textbf{Qué hace} \\ \hline
+	\menu{Archivo}{Nueva compra} & Borra la lista para empezar otra compra. Conserva la configuración de la bolsa. \\ \hline
+	\menu{Archivo}{Cargar compra de ejemplo} & Llena la tabla con los cinco productos del ejemplo de la documentación. \\ \hline
+	\menu{Archivo}{Salir} & Cierra la aplicación. \\ \hline
+	\menu{Bolsas}{Configurar bolsa\ldots} & Cambia el límite de peso y el máximo de productos. \\ \hline
+	\menu{Bolsas}{Empacar} & Empacado automático. \\ \hline
+	\menu{Bolsas}{Modo juego} & Abre el modo juego con la compra actual. \\ \hline
+	\menu{Ayuda}{Reglas de empacado} & Muestra las reglas R1 a R7. \\ \hline
+	\menu{Ayuda}{Acerca de PackSong} & Créditos del proyecto. \\ \hline
 \end{tabularx}
 \end{singlespace}
 
@@ -543,20 +518,11 @@ Muestra exactamente qué texto le envió la interfaz al motor y qué le contest�
 	\label{fig:intercambio}
 \end{figure}
 
-\subsection{Botones}
-
-\begin{itemize}
-	\item \boton{Nueva compra}: cierra el resultado y vacía la lista para capturar otra compra.
-	\item \boton{Regresar}: cierra el resultado y conserva la lista.
-\end{itemize}
-
-La ventana de resultado no bloquea la principal: se pueden tener varios resultados abiertos para compararlos, por ejemplo con distintas capacidades de bolsa.
-
 % ============================================================
 \section{Modo juego}
 % ============================================================
 
-En el modo juego el usuario es el cerillito. Se abre con \boton{Modo juego} y usa los productos capturados en la ventana principal. Antes de abrirlo, PackSong pide al motor el empacado automático, que se guarda como solución. Si la compra no se puede empacar (por ejemplo, porque un producto pesa más que la bolsa), se muestra el error y el juego no se abre, porque no se podría terminar.
+En el modo juego el usuario es el cerillito de Alsuper, o de su supermercado de confianza. Se abre con \boton{Modo juego} y usa los productos capturados en la ventana principal. Antes de abrirlo, PackSong pide al motor el empacado automático, que se guarda como solución. Si la compra no se puede empacar (por ejemplo, porque un producto pesa más que la bolsa), se muestra el error y el juego no se abre, porque no se podría terminar.
 
 \begin{figure}[H]
 	\centering
@@ -627,7 +593,7 @@ Cuando ya no quedan paquetes, aparece un cuadro con los aciertos, los errores y 
 \section{Reglas de empacado}
 % ============================================================
 
-Estas son las reglas que aplica el motor, tanto en el empacado automático como en el modo juego. También se pueden consultar con \menu{Ayuda}{Reglas de empacado} (\tecla{F1}).
+Estas son las reglas que aplica el motor, tanto en el empacado automático como en el modo juego. También se pueden consultar con \menu{Ayuda}{Reglas de empacado}.
 
 \begin{singlespace}
 \begin{tabularx}{\textwidth}{|l|L|}
@@ -645,7 +611,7 @@ Estas son las reglas que aplica el motor, tanto en el empacado automático como 
 
 \begin{table}[H]
 	\centering
-	\caption{Compatibilidad entre categorías (Sí = pueden compartir bolsa).}
+	\caption{Compatibilidad entre categorías.}
 	\begin{singlespace}
 	\small
 	\begin{tabular}{|l|c|c|c|c|c|c|}
@@ -716,22 +682,6 @@ Los errores se muestran en un cuadro de mensaje con el título \emph{Error}. Los
 \end{figure}
 
 % ============================================================
-\section{Atajos de teclado}
-% ============================================================
-
-\begin{singlespace}
-\begin{tabularx}{\textwidth}{|l|L|}
-	\hline
-	\textbf{Teclas} & \textbf{Acción} \\ \hline
-	\tecla{Enter} (en Nombre o Peso) & Agregar el producto. \\ \hline
-	\tecla{F5} & Empacar. \\ \hline
-	\tecla{F6} & Modo juego. \\ \hline
-	\tecla{F1} & Reglas de empacado. \\ \hline
-	\tecla{Ctrl}+\tecla{N} & Nueva compra. \\ \hline
-\end{tabularx}
-\end{singlespace}
-
-% ============================================================
 \section{Preguntas frecuentes}
 % ============================================================
 
@@ -739,9 +689,9 @@ Los errores se muestran en un cuadro de mensaje con el título \emph{Error}. Los
 
 \textbf{¿Por qué los huevos quedaron con el pollo crudo?} Los huevos son abarrotes, y los abarrotes sí son compatibles con las carnes crudas. Como son frágiles, se meten al final y quedan encima.
 
-\textbf{¿El empacado automático usa siempre el menor número de bolsas?} No. Usa el primer ajuste, que es sencillo y predecible pero no garantiza el mínimo. En el modo juego a veces se puede hacer mejor.
+\textbf{¿El empacado automático usa siempre el menor número de bolsas?} No, Usa el primer ajuste, que es sencillo y predecible pero no garantiza el mínimo, si quieres mejorar esto programalo tu. En el modo juego a veces se puede hacer mejor.
 
-\textbf{¿Puedo cambiar las reglas desde la interfaz?} No. Las reglas viven solo en el motor de Mercury (archivo \texttt{mercury/reglas.m}). Para cambiarlas hay que modificar ese archivo y recompilar el motor; la interfaz no necesita cambios.
+\textbf{¿Puedo cambiar las reglas desde la interfaz?} No. Las reglas viven solo en el motor de Mercury (archivo \texttt{mercury/reglas.m}). Para cambiarlas hay que modificar ese archivo y recompilar el motor, la interfaz no necesita cambios.
 
 \textbf{¿Necesito Mercury instalado para usar PackSong?} Solo para compilar el motor. Una vez que existe \texttt{packsong.exe}, basta con Java.
 

@@ -208,7 +208,8 @@ Con esta información el compilador reordena las metas de cada cláusula y gener
 
 La entrada y salida de datos en Mercury se controla mediante una variable especial llamada \texttt{IO}, que representa el estado del entorno con el que interactúa el programa. Para realizar estas operaciones se utilizan dos argumentos: uno representa el estado antes de la operación y el otro representa el estado después de realizarla. La notación \texttt{!IO} es una forma abreviada de representar ambos argumentos.
 
-Todo programa en Mercury comienza su ejecución en el predicado principal llamado \texttt{main/2}, que recibe estos dos argumentos para gestionar las operaciones de entrada y salida. Por ejemplo:
+Todo programa en Mercury comienza su ejecución en el predicado principal llamado \texttt{main/2}, que recibe estos dos argumentos para gestionar las operaciones de entrada y salida. Por ejemplo: \\
+
 
 \begin{lstlisting}
 :- module hola.
@@ -305,7 +306,7 @@ Cada producto capturado debe de contar con cuatro datos diferentes (tabla~\ref{t
 	\end{singlespace}
 \end{table}
 
-En Mercury estas categorías se representan de la siguiente forma. La declaración \texttt{:- type} define un tipo nuevo; después de \texttt{--->} se escriben los valores que puede tomar, separados por punto y coma. En \texttt{producto}, cada campo se escribe como \texttt{nombre :: tipo}, lo que permite consultarlo después, por ejemplo con \texttt{Producto \^{} peso}.
+En Mercury estas categorías se representan de la siguiente forma. La declaración \texttt{:- type} define un tipo nuevo, después de \texttt{--->} se escriben los valores que puede tomar, separados por punto y coma. En \texttt{producto}, cada campo se escribe como \texttt{nombre :: tipo}, lo que permite consultarlo después, por ejemplo con \texttt{Producto \^{} peso}. \\ \\ \\
 
 \begin{lstlisting}
 :- type categoria
@@ -416,7 +417,7 @@ Como consecuencia de R6, un producto que por sí solo pesa más que el límite d
 \section{Mecanismo de reparto y clasificación}
 % ============================================================
 
-El reparto se hace de forma similar al algoritmo de asignación de memoria de primer ajuste (\emph{first-fit}); su funcionamiento consiste en recorrer la memoria desde el inicio y asignar el proceso en el primer espacio libre que tenga suficiente tamaño para almacenarlo. En el caso de PackSong, en lugar de memoria, cada producto se coloca en la primera bolsa abierta que lo acepte. Los pasos son los siguientes:
+El reparto se hace de forma similar al algoritmo de asignación de memoria de primer ajuste (\emph{first-fit}), su funcionamiento consiste en recorrer la memoria desde el inicio y asignar el proceso en el primer espacio libre que tenga suficiente tamaño para almacenarlo. En el caso de PackSong, en lugar de memoria, cada producto se coloca en la primera bolsa abierta que lo acepte. Los pasos son los siguientes:
 
 \begin{enumerate}
 	\item \textbf{Clasificar.} Se separan los productos por categoría y se apartan los frágiles de los no frágiles.
@@ -451,7 +452,7 @@ Con una bolsa de 3000~g y máximo 6 productos, y la compra: cloro (limpieza, 110
 
 En el modo juego el reparto no lo decide el algoritmo, sino el usuario. El sistema no aplica el \emph{first-fit}, solamente comprueba cada movimiento individual. Cuando el usuario suelta un producto sobre una bolsa, se revisan en orden las mismas reglas de la sección~\ref{sec:restricciones}.
 
-Si se cumplen todas, el producto se queda en la bolsa y cuenta como acierto. Si alguna falla, el producto regresa a la lista, cuenta como error y se muestra la primera regla que no se cumplió. El juego termina cuando no quedan productos por empacar; además, el usuario puede pedir en cualquier momento la solución del empacado automático para compararla con la suya.
+Si se cumplen todas, el producto se queda en la bolsa y cuenta como acierto. Si alguna falla, el producto regresa a la lista, cuenta como error y se muestra la primera regla que no se cumplió. El juego termina cuando no quedan productos por empacar, además, el usuario puede pedir en cualquier momento la solución del empacado automático para compararla con la suya.
 
 % ============================================================
 \section{Comunicación entre Java Swing y Mercury}
@@ -648,7 +649,7 @@ El procedimiento completo de instalación que se necesita hacer para ejecutar el
 \label{sec:logica}
 % ------------------------------------------------------------
 
-Antes de programar, las restricciones R1 a R7 se expresaron en lógica de primer orden y se convirtieron a \textbf{forma clausal}. La forma clausal es la representación que usan la resolución y la programación lógica como Prolog o Mercury: un conjunto de cláusulas, cada una una disyunción de literales, con sus variables cuantificadas universalmente. Las cláusulas que tienen a lo más un literal positivo se pueden escribir directamente como hechos y reglas de un programa lógico; las demás necesitan un tratamiento especial, como la negación.
+Antes de programar, las restricciones R1 a R7 se expresaron en lógica de primer orden y se convirtieron a \textbf{forma clausal}. La forma clausal es la representación que usan la resolución y la programación lógica como Prolog o Mercury: un conjunto de cláusulas, cada una una disyunción de literales, con sus variables cuantificadas universalmente. Las cláusulas que tienen a lo más un literal positivo se pueden escribir directamente como hechos y reglas de un programa lógico, las demás necesitan un tratamiento especial, como la negación.
 
 \subsubsection{Vocabulario}
 
@@ -841,7 +842,7 @@ Las comparaciones y las sumas ya vienen incluidas en Mercury; se usan \texttt{=<
 \end{align*}
 La fórmula dice que todo producto de la compra está en alguna bolsa, pero no dice cuál. Para quitar el $\exists S$ (paso 3), la bolsa se sustituye por $\pr{bolsa\_de}(P)$, que representa "la bolsa donde quedó el producto $P$".
 
-\paragraph{Reparto por primer ajuste.} F11 exige que cada producto quede en alguna bolsa, pero no dice cómo se decide cuál. Por eso se agrega el reparto: es la parte que realmente asigna cada producto a una bolsa, y con ella se cumple F11. Para cada producto, se recorren las bolsas en orden y se elige la primera que lo acepte ($\pr{acepta}$, F10). Si ninguna lo acepta, se abre una bolsa nueva. Así, el predicado $\pr{en}(P,S)$ de F11 queda definido por el resultado del reparto.
+\textbf{Reparto por primer ajuste:} F11 exige que cada producto quede en alguna bolsa, pero no dice cómo se decide cuál. Por eso se agrega el reparto: es la parte que realmente asigna cada producto a una bolsa, y con ella se cumple F11. Para cada producto, se recorren las bolsas en orden y se elige la primera que lo acepte ($\pr{acepta}$, F10). Si ninguna lo acepta, se abre una bolsa nueva. 
 
 Se escribe con listas. $T$ es la lista de bolsas, $R$ es el resto de esa lista, $L$ es la lista de productos y $S+P$ es la bolsa $S$ con $P$ encima:
 \begin{align*}
@@ -875,17 +876,17 @@ La tabla~\ref{tab:clausulas} relaciona cada cláusula con el código que la impl
 		\hline
 		\textbf{Cláusula} & \textbf{Regla} & \textbf{Tipo} & \textbf{En Mercury (módulo \texttt{reglas} salvo indicación)} \\ \hline
 		$C_1$ & R1 & Regla & \texttt{incomp(limpieza, C) :- alimento(C).} \\ \hline
-		$C_2$--$C_6$ & R1 & Hechos & \texttt{alimento(comida\_lista).} \ldots \\ \hline
+		$C_2$ a $C_6$ & R1 & Hechos & \texttt{alimento(comida\_lista).} \ldots \\ \hline
 		$C_7$, $C_8$ & R2 & Hechos & \texttt{incomp(carnes\_crudas, comida\_lista).} \ldots \\ \hline
 		$C_9$ & R3 & Regla con negación & \texttt{incomp(frios, C) :- C \textbackslash= frios.} \\ \hline
-		$C_{10}$, $C_{11}$ & R1--R3 & Reglas & \texttt{no\_juntas/2} \\ \hline
-		$C_{12}$--$C_{14}$ & R1--R3 & Condición & \texttt{primer\_incompatible/3}: falla si no hay un producto que no vaya con $P$ \\ \hline
+		$C_{10}$, $C_{11}$ & R1 a R3 & Reglas & \texttt{no\_juntas/2} \\ \hline
+		$C_{12}$ a $C_{14}$ & R1 a R3 & Condición & \texttt{primer\_incompatible/3}: falla si no hay un producto que no vaya con $P$ \\ \hline
 		$C_{15}$ & R4 & Condición & \texttt{puede\_encima/2} \\ \hline
 		$C_{16}$ & R5 & Condición & \texttt{orden\_ok/2} \\ \hline
 		$C_{17}$, $C_{18}$ & R6, R7 & Reglas & \texttt{cabe\_peso/3}, \texttt{cabe\_cant/2} \\ \hline
 		$C_{19}$ & Todas & Regla & \texttt{verificar(\ldots, valido)} \\ \hline
 		$C_{20}$ & Todas & Función & El reparto define $\pr{bolsa\_de}$ \\ \hline
-		$C_{21}$--$C_{23}$ & Reparto & Reglas & \texttt{colocar/4} (módulo \texttt{empacador}) \\ \hline
+		$C_{21}$ a $C_{23}$ & Reparto & Reglas & \texttt{colocar/4} (módulo \texttt{empacador}) \\ \hline
 		$C_{24}$, $C_{25}$ & Reparto & Reglas & \texttt{list.foldl(colocar(Capacidad), \ldots)} (módulo \texttt{empacador}) \\ \hline
 	\end{tabularx}
 	\end{singlespace}
@@ -924,7 +925,7 @@ La primera rama ($C_{10}$) busca $\pr{incomp}(\cte{frutas\_verduras}, \cte{limpi
 \subsection{Implementación del motor en Mercury}
 % ------------------------------------------------------------
 
-El motor se dividió en cuatro módulos (figura~\ref{fig:modulos}). Cada flecha indica que un módulo usa a otro.
+El motor se dividió en cuatro módulos (figura~\ref{fig:modulos}). Cada flecha indica que un módulo usa a otro. \\ \\
 
 \begin{figure}[H]
 	\centering
@@ -946,13 +947,14 @@ El motor se dividió en cuatro módulos (figura~\ref{fig:modulos}). Cada flecha 
 	\end{singlespace}
 	\caption{Módulos del motor y sus dependencias.}
 	\label{fig:modulos}
-\end{figure}
+\end{figure} 
+
 
 Se realizó así principalmente por temas de modularidad: de esta forma los datos, las reglas, el mecanismo de reparto y la comunicación están claramente separados. Las reglas quedan en un módulo que no sabe nada de entrada y salida ni del algoritmo; una ventaja de esto es que se pueden cambiar sin hacer cambios en el empacado automático o en el modo juego.
 
 \subsubsection{Módulo \texttt{tipos}}
 
-Define los tipos de datos que usa todo el motor: categoría, fragilidad, producto, capacidad, bolsa, la consulta que llega desde Java y el veredicto del modo juego. Los nombres son los mismos que escribe la interfaz, así \texttt{io.read} convierte el texto recibido directamente en estos tipos. El tipo \texttt{consulta} indica qué se pide: \texttt{capacidad} para el empacado automático y \texttt{verificar} para el modo juego.
+Define los tipos de datos que usa todo el motor: categoría, fragilidad, producto, capacidad, bolsa, la consulta que llega desde Java y el veredicto del modo juego. Los nombres son los mismos que escribe la interfaz, así \texttt{io.read} convierte el texto recibido directamente en estos tipos. El tipo \texttt{consulta} indica qué se pide: \texttt{capacidad} para el empacado automático y \texttt{verificar} para el modo juego. \\
 
 \begin{lstlisting}
 :- type consulta
@@ -966,7 +968,7 @@ Define los tipos de datos que usa todo el motor: categoría, fragilidad, product
 
 \subsubsection{Módulo \texttt{reglas}}
 
-Contiene las reglas R1 a R7, con los mismos nombres de la tabla~\ref{tab:vocabulario}. Lo único que ofrece a los demás módulos es el predicado \texttt{verificar}, que revisa las reglas en orden y regresa \texttt{valido} o \texttt{invalido} con el motivo de la primera que no se cumple. Las reglas de compatibilidad quedan casi igual que las cláusulas $C_1$ a $C_{11}$:
+Contiene las reglas R1 a R7, con los mismos nombres de la tabla~\ref{tab:vocabulario}. Lo único que ofrece a los demás módulos es el predicado \texttt{verificar}, que revisa las reglas en orden y regresa \texttt{valido} o \texttt{invalido} con el motivo de la primera que no se cumple: \\
 
 \begin{lstlisting}
 incomp(limpieza, Categoria) :-              % R1
@@ -984,7 +986,7 @@ no_juntas(A, B) :-
 
 \subsubsection{Módulo \texttt{empacador}}
 
-Hace el reparto. Primero revisa que ningún producto pese más que la bolsa; después ordena los productos (los no frágiles primero y los frágiles al final, de mayor a menor peso) y coloca cada uno en la primera bolsa que lo acepte según \texttt{verificar}. Como usa el mismo \texttt{verificar} que el modo juego, ambos modos aplican exactamente las mismas reglas.
+Hace el reparto, primero revisa que ningún producto pese más que la bolsa, después ordena los productos (los no frágiles primero y los frágiles al final, de mayor a menor peso) y coloca cada uno en la primera bolsa que lo acepte según \texttt{verificar}. Como usa el mismo \texttt{verificar} que el modo juego, ambos modos aplican exactamente las mismas reglas. \\
 
 \begin{lstlisting}
 colocar(_, Producto, [], [[Producto]]).
@@ -999,7 +1001,7 @@ colocar(Capacidad, Producto, [Contenido | Contenidos], Resultado) :-
 
 \subsubsection{Módulo \texttt{packsong}}
 
-Es el módulo principal y contiene \texttt{main}. Lee la consulta con \texttt{io.read}; si es \texttt{capacidad}, lee los productos y llama al empacador, y si es \texttt{verificar}, llama directamente a \texttt{verificar}. La respuesta se escribe con \texttt{io.write}, seguida de un punto.
+Es el módulo principal y contiene \texttt{main}. Lee la consulta con \texttt{io.read}, si es \texttt{capacidad}, lee los productos y llama al empacador, y si es \texttt{verificar}, llama directamente a \texttt{verificar}. La respuesta se escribe con \texttt{io.write}, seguida de un punto. \\
 
 \begin{lstlisting}
 atender(verificar(Capacidad, Producto, Contenido), !IO) :-
@@ -1028,13 +1030,13 @@ atender(verificar(Capacidad, Producto, Contenido), !IO) :-
 	\end{singlespace}
 \end{table}
 
-Los predicados \texttt{semidet} solo responden sí o no; los \texttt{det} siempre dan exactamente un resultado. Ningún predicado da varias respuestas, porque el reparto siempre elige la primera bolsa que sirve.
+Determinismo de predicados se refiere a como responden los predicados, para esto se usa \texttt{semidet}, de esta forma solo responden sí o no, los \texttt{det} siempre dan exactamente un resultado. Ningún predicado da varias respuestas, porque el reparto siempre elige la primera bolsa que sirve.
 
 % ------------------------------------------------------------
 \subsection{Implementación de la interfaz en Java}
 % ------------------------------------------------------------
 
-La interfaz se mantuvo sencilla: seis clases en un solo paquete (tabla~\ref{tab:clases}). Su trabajo es capturar los datos, enviarlos al motor y mostrar la respuesta; toda la lógica del problema está en Mercury.
+La interfaz se mantuvo sencilla: seis clases en un solo paquete (tabla~\ref{tab:clases}). Su trabajo es capturar los datos, enviarlos al motor y mostrar la respuesta, toda la lógica del problema está en Mercury.
 
 \begin{table}[H]
 	\centering
@@ -1055,7 +1057,7 @@ La interfaz se mantuvo sencilla: seis clases en un solo paquete (tabla~\ref{tab:
 	\end{singlespace}
 \end{table}
 
-Cuando el usuario presiona \emph{Empacar} o suelta un paquete, la ventana llama a \texttt{Motor}; este escribe la consulta, ejecuta el motor de Mercury, lee su respuesta y la ventana muestra el resultado o el error. Cada consulta es independiente: el motor no guarda nada entre una llamada y otra.
+Cuando el usuario presiona \emph{Empacar} o suelta un paquete, la ventana llama a \texttt{Motor}, este escribe la consulta, ejecuta el motor de Mercury, lee su respuesta y la ventana muestra el resultado o el error. 
 
 Las figuras~\ref{fig:final-principal}, \ref{fig:final-resultado} y \ref{fig:final-juego} muestran las ventanas terminadas. La descripción completa de cada una está en el manual de usuario.
 
