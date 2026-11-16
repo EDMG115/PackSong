@@ -60,7 +60,7 @@ class VentanaResultado extends JDialog {
         add(resumen, BorderLayout.NORTH);
         add(pestanias, BorderLayout.CENTER);
         add(botones, BorderLayout.SOUTH);
-        setSize(Math.max(600, Math.min(bolsas.size(), 4) * 232 + 50), 520);
+        setSize(Math.max(600, Math.min(bolsas.size(), 4) * 250 + 50), 560);
         setLocationRelativeTo(principal);
     }
 

@@ -1,13 +1,9 @@
 % ============================================================
-% PROYECTO: PACKSONG - EMPACADOR DE PRODUCTOS EN MERCURY
-% Manual de usuario de la interfaz gráfica (Java Swing)
-% Compilar con pdfLaTeX desde esta carpeta (dos pasadas para el índice).
-% Archivos necesarios:
-%   img/*.png                         capturas de la GUI (incluidas)
-%   ../img/PORTADA-Logo_tecnm.png     logotipos de la portada (opcionales:
-%   ../img/PORTADA-Logo_TECII.png     si no están, se omiten)
-%   ../../gui/recursos/packsong/icono.png   icono de la aplicación
+% PACKSONG: EMPACADOR DE PRODUCTOS EN MERCURY
+% Manual de usuario. Compilar con pdfLaTeX desde esta carpeta
+% (doc/manual), dos pasadas para los índices.
 % ============================================================
+
 \documentclass[12pt,a4paper]{article}
 
 % ---------- Idioma y codificación ----------
@@ -15,8 +11,8 @@
 \usepackage[T1]{fontenc}
 \usepackage[spanish,es-nodecimaldot,es-tabla]{babel}
 
-% ---------- Fuente Helvetica ----------
-\usepackage{lmodern}
+% ---------- Fuente Helvetica (para igualar Arial) ----------
+\usepackage{lmodern} % solo para la fuente monoespaciada
 \usepackage{helvet}
 \renewcommand{\familydefault}{\sfdefault}
 
@@ -33,20 +29,20 @@
 \usepackage{titlesec}
 \usepackage{caption}
 \usepackage{xcolor}
-\usepackage{tikz}
-\usetikzlibrary{positioning,arrows.meta}
-\usepackage[hidelinks]{hyperref}
 
-\graphicspath{{img/}{../img/}{../../gui/recursos/packsong/}}
+\graphicspath{{img/}{../img/}{../tecnica/img/}{../../gui/recursos/packsong/}}
 
-% ---------- Formato de títulos (igual que la documentación técnica) ----------
+% ---------- Títulos ----------
+% Títulos principales: Arial 14, mayúsculas, centrado, negritas y en hoja nueva
 \titleformat{\section}[block]
 {\centering\fontsize{14}{21}\selectfont\bfseries}
 {\thesection.}{0.5em}{\MakeUppercase}
+\newcommand{\sectionbreak}{\clearpage}
+% Subtítulos: Arial 12 negritas
 \titleformat{\subsection}[block]
 {\fontsize{12}{18}\selectfont\bfseries}
 {\thesubsection}{0.5em}{}
-\titlespacing*{\section}{0pt}{18pt}{10pt}
+\titlespacing*{\section}{0pt}{0pt}{10pt}
 \titlespacing*{\subsection}{0pt}{12pt}{6pt}
 
 \captionsetup{font=small,labelfont=bf}
@@ -57,15 +53,15 @@
 \definecolor{carmesi}{HTML}{8E1B2E}
 % Opción de menú:  \menu{Archivo}{Nueva compra}
 \newcommand{\menu}[2]{\textbf{#1}\,$\triangleright$\,\textbf{#2}}
-% Botón o elemento de la interfaz
+% Botón de la interfaz
 \newcommand{\boton}[1]{\fbox{\footnotesize\textsf{#1}}}
 % Tecla
 \newcommand{\tecla}[1]{\fbox{\footnotesize\texttt{#1}}}
 % Recuadro de nota
 \newcommand{\nota}[1]{%
-  \par\smallskip\noindent
-  \fcolorbox{carmesi}{carmesi!6}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
-  \small\textbf{Nota.} #1}}\par\smallskip}
+	\par\smallskip\noindent
+	\fcolorbox{carmesi}{carmesi!6}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
+	\small\textbf{Nota.} #1}}\par\smallskip}
 
 % ============================================================
 % VARIABLES DE LA PORTADA
@@ -95,8 +91,9 @@
 % ============================================================
 \begin{document}
 \shorthandoff{"}
-\thispagestyle{empty}
+\pagenumbering{gobble} % sin número de página hasta la introducción
 
+% ---------- Portada ----------
 \begin{center}
 	{\fontsize{19.5}{22}\selectfont\bfseries \Institucion\par}
 	\vspace{0.32cm}
@@ -105,9 +102,9 @@
 	\vspace{1.5cm}
 	\noindent
 	\hspace*{1.3cm}%
-	\IfFileExists{\LogoTecNM}{\includegraphics[height=4.5cm,keepaspectratio]{\LogoTecNM}}{\rule{0pt}{4.5cm}}%
+	\includegraphics[height=4.5cm,keepaspectratio]{\LogoTecNM}%
 	\hfill
-	\IfFileExists{\LogoCampus}{\includegraphics[height=4.5cm,keepaspectratio]{\LogoCampus}}{\rule{0pt}{4.5cm}}%
+	\includegraphics[height=4.5cm,keepaspectratio]{\LogoCampus}%
 	\hspace*{0.5cm}\par
 
 	\vspace{1.5cm}
@@ -116,7 +113,7 @@
 	{\fontsize{18}{19}\selectfont \Materia\par}
 
 	\vspace{0.7cm}
-	{\fontsize{15}{17}\selectfont\bfseries \TipoTrabajo\par}
+	{\fontsize{18}{17}\selectfont\bfseries \TipoTrabajo\par}
 	\vspace{0.7cm}
 	{\fontsize{13}{14.5}\selectfont \GrupoPeriodo\par}
 
@@ -128,8 +125,8 @@
 	\vspace{0.5cm}
 	{\fontsize{13}{13}\selectfont \Profesor\par}
 \end{center}
-\clearpage
 
+% ---------- Cuerpo: Arial 12, interlineado 1.5 ----------
 \setstretch{1.5}
 \setlength{\parskip}{6pt}
 \setlength{\parindent}{0pt}
@@ -137,7 +134,11 @@
 \renewcommand{\arraystretch}{1.35}
 
 \tableofcontents
+\listoffigures
+\listoftables
+
 \clearpage
+\pagenumbering{arabic} % la numeración empieza en la introducción
 
 % ============================================================
 \section{Introducción}
@@ -163,16 +164,21 @@ PackSong ofrece dos formas de trabajar:
 \section{Requisitos}
 % ============================================================
 
-\begin{singlespace}
-\begin{tabularx}{\textwidth}{|l|L|}
-	\hline
-	\textbf{Elemento} & \textbf{Requisito} \\ \hline
-	Sistema operativo & Windows 10 u 11 de 64 bits (también funciona en Linux y macOS siempre y cuando se pueda compilar ahí el motor). \\ \hline
-	Java & JDK 17 o superior (para compilar la interfaz). \\ \hline
-	Mercury & Compilador de Mercury 22.01 o superior, solo para compilar el motor. El ejecutable que produce (\texttt{packsong.exe}) ya no necesita Mercury. \\ \hline
-	MSYS2 & Entorno UCRT64 con GCC, necesario para compilar Mercury y el motor en Windows. \\ \hline
-\end{tabularx}
-\end{singlespace}
+\begin{table}[H]
+	\centering
+	\caption{Requisitos para instalar y usar PackSong.}
+	\label{tab:requisitos}
+	\begin{singlespace}
+	\begin{tabularx}{\textwidth}{|l|L|}
+		\hline
+		\textbf{Elemento} & \textbf{Requisito} \\ \hline
+		Sistema operativo & Windows 10 u 11 de 64 bits (también funciona en Linux y macOS siempre y cuando se pueda compilar ahí el motor). \\ \hline
+		Java & JDK 17 o superior (para compilar la interfaz). \\ \hline
+		Mercury & Compilador de Mercury 22.01 o superior, solo para compilar el motor. El ejecutable que produce (\texttt{packsong.exe}) ya no necesita Mercury. \\ \hline
+		MSYS2 & Entorno UCRT64 con GCC, necesario para compilar Mercury y el motor en Windows. \\ \hline
+	\end{tabularx}
+	\end{singlespace}
+\end{table}
 
 % ============================================================
 \section{Instalación}
@@ -185,7 +191,17 @@ La instalación tiene cuatro pasos: preparar MSYS2, compilar e instalar Mercury,
 Mercury no genera código máquina directamente, lo que hace es traducir el programa a C y usa GCC para obtener el ejecutable. En Windows, GCC se obtiene con MSYS2.
 
 \begin{enumerate}
-	\item Descargar e instalar MSYS2 desde \texttt{https://www.msys2.org} en la carpeta propuesta, \texttt{C:\textbackslash msys64}.
+	\item Descargar e instalar MSYS2 desde \texttt{https://www.msys2.org} en la carpeta propuesta, \texttt{C:\textbackslash msys64} (figura~\ref{fig:msys}).
+\end{enumerate}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{pagina_instalacion_msys.png}
+	\caption{Página de instalación de MSYS2.}
+	\label{fig:msys}
+\end{figure}
+
+\begin{enumerate}[resume]
 	\item Abrir la terminal \textbf{MSYS2 UCRT64} desde el menú Inicio. Es importante usar \emph{UCRT64} y no otra de las terminales de MSYS2: el texto del indicador debe decir \texttt{UCRT64}.
 	\item Instalar las herramientas con \texttt{pacman}:
 \end{enumerate}
@@ -199,7 +215,7 @@ pacman -S --needed base-devel mingw-w64-ucrt-x86_64-gcc \
 
 \begin{enumerate}[resume]
 	\item \textbf{Cerrar la terminal y abrir una nueva} antes de continuar, para que tome en cuenta el compilador recién instalado.
-	\item Comprobar que se usará el GCC correcto:
+	\item Comprobar que se usará el GCC correcto (figura~\ref{fig:gcc}):
 \end{enumerate}
 
 \begin{singlespace}\footnotesize
@@ -209,9 +225,23 @@ gcc --version
 \end{verbatim}
 \end{singlespace}
 
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.75\textwidth]{resultado_gcc_msys64.png}
+	\caption{Comprobación de GCC en la terminal MSYS2 UCRT64.}
+	\label{fig:gcc}
+\end{figure}
+
 \subsection{Paso 2: compilar e instalar Mercury}
 
-Mercury se instala a partir de su distribución de código fuente (por ejemplo \texttt{mercury-srcdist-22.01.9.tar.xz}, descargada de \texttt{https://mercurylang.org}). Todos los comandos se escriben en la terminal \textbf{MSYS2 UCRT64}.
+Mercury se instala a partir de su distribución de código fuente (por ejemplo \texttt{mercury-srcdist-22.01.9.tar.xz}, descargada de \texttt{https://mercurylang.org}, figura~\ref{fig:pagina-mercury}). Todos los comandos se escriben en la terminal \textbf{MSYS2 UCRT64}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{pagina_instalacio_mercury.png}
+	\caption{Página de descarga de Mercury.}
+	\label{fig:pagina-mercury}
+\end{figure}
 
 \begin{enumerate}
 	\item Descomprimir el archivo y entrar a la carpeta:
@@ -225,7 +255,7 @@ cd mercury-srcdist-22.01.9
 \end{singlespace}
 
 \begin{enumerate}[resume]
-	\item Configurar la compilación:
+	\item Configurar la compilación (tabla~\ref{tab:configure}):
 \end{enumerate}
 
 \begin{singlespace}\footnotesize
@@ -234,15 +264,20 @@ cd mercury-srcdist-22.01.9
 \end{verbatim}
 \end{singlespace}
 
-\begin{singlespace}
-\begin{tabularx}{\textwidth}{|l|L|}
-	\hline
-	\textbf{Opción} & \textbf{Para qué sirve} \\ \hline
-	\texttt{-{}-prefix="C:/mercury"} & Carpeta donde quedará instalado Mercury. En UCRT64 \textbf{debe} ser una ruta de Windows con letra de unidad y diagonales normales (\texttt{/}). Las formas \texttt{/c/mercury} o \texttt{C:\textbackslash mercury} producen una instalación que no funciona. \\ \hline
-	\texttt{-{}-disable-most-grades} & Compila solo los \emph{grades} (variantes de la biblioteca) básicos. Reduce el tiempo de compilación de varias horas a menos de una. \\ \hline
-	\texttt{-{}-without-readline} & Evita que se use la biblioteca \emph{readline} de MSYS, que no sirve en UCRT64 y hace fallar la compilación. \\ \hline
-\end{tabularx}
-\end{singlespace}
+\begin{table}[H]
+	\centering
+	\caption{Opciones de \texttt{configure}.}
+	\label{tab:configure}
+	\begin{singlespace}
+	\begin{tabularx}{\textwidth}{|l|L|}
+		\hline
+		\textbf{Opción} & \textbf{Para qué sirve} \\ \hline
+		\texttt{-{}-prefix="C:/mercury"} & Carpeta donde quedará instalado Mercury. En UCRT64 \textbf{debe} ser una ruta de Windows con letra de unidad y diagonales normales (\texttt{/}). Las formas \texttt{/c/mercury} o \texttt{C:\textbackslash mercury} producen una instalación que no funciona. \\ \hline
+		\texttt{-{}-disable-most-grades} & Compila solo los \emph{grades} (variantes de la biblioteca) básicos. Reduce el tiempo de compilación de varias horas a menos de una. \\ \hline
+		\texttt{-{}-without-readline} & Evita que se use la biblioteca \emph{readline} de MSYS, que no sirve en UCRT64 y hace fallar la compilación. \\ \hline
+	\end{tabularx}
+	\end{singlespace}
+\end{table}
 
 \begin{enumerate}[resume]
 	\item Compilar e instalar. El número después de \texttt{-j} es la cantidad de tareas en paralelo; conviene usar el número de núcleos del procesador. La compilación tarda entre 30 y 90 minutos.
@@ -256,7 +291,7 @@ make PARALLEL=-j4 install
 \end{singlespace}
 
 \begin{enumerate}[resume]
-	\item Agregar Mercury al PATH de la terminal y comprobar la instalación. Para no repetir la primera línea cada vez.
+	\item Agregar Mercury al PATH de la terminal y comprobar la instalación (figura~\ref{fig:mmc}). Para no repetir la primera línea cada vez.
 \end{enumerate}
 
 \begin{singlespace}\footnotesize
@@ -266,8 +301,14 @@ mmc --version
 \end{verbatim}
 \end{singlespace}
 
-\nota{Dentro de MSYS2 el compilador se llama \texttt{mmc}. En \texttt{cmd} o PowerShell se llama \texttt{mercury}, porque en Windows \texttt{mmc} es la Consola de Administración de Microsoft.}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.75\textwidth]{Figura1.png}
+	\caption{Comprobación de la instalación de Mercury.}
+	\label{fig:mmc}
+\end{figure}
 
+\nota{Dentro de MSYS2 el compilador se llama \texttt{mmc}. En \texttt{cmd} o PowerShell se llama \texttt{mercury}, porque en Windows \texttt{mmc} es la Consola de Administración de Microsoft.}
 
 \subsection{Paso 3: compilar PackSong}
 
@@ -317,7 +358,7 @@ Para empacar una compra en menos de un minuto:
 
 \begin{enumerate}
 	\item Abrir PackSong.
-	\item Elegir Archivo $\rightarrow$ Cargar compra de ejemplo, o capturar los productos uno por uno (sección~\ref{sec:captura}).
+	\item Elegir \menu{Archivo}{Cargar compra de ejemplo}, o capturar los productos uno por uno (sección~\ref{sec:captura}).
 	\item Presionar \boton{Empacar}.
 	\item Revisar las bolsas en la ventana de resultado.
 	\item Para jugar, presionar \boton{Modo juego} y arrastrar cada paquete a una bolsa.
@@ -327,21 +368,7 @@ La figura~\ref{fig:flujo-uso} resume cómo se relacionan las ventanas.
 
 \begin{figure}[H]
 	\centering
-	\begin{singlespace}
-	\begin{tikzpicture}[font=\small,
-		v/.style={draw, rounded corners, fill=carmesi!6, minimum height=1cm, text width=3.2cm, align=center},
-		fl/.style={-{Latex[length=2mm]}}]
-		\node[v] (p) {\textbf{Ventana principal}\\captura de productos};
-		\node[v, above right=0.1cm and 2cm of p] (c) {Configurar bolsa};
-		\node[v, right=2cm of p] (r) {Resultado del empacado};
-		\node[v, below right=0.1cm and 2cm of p] (j) {Modo juego};
-		\node[v, right=2.2cm of j] (s) {Solución\\(resultado)};
-		\draw[fl] (p) -- node[above, sloped]{\footnotesize Configurar} (c);
-		\draw[fl] (p) -- node[above]{\footnotesize Empacar} (r);
-		\draw[fl] (p) -- node[below, sloped]{\footnotesize Modo juego} (j);
-		\draw[fl] (j) -- node[above]{\footnotesize Ver solución} (s);
-	\end{tikzpicture}
-	\end{singlespace}
+	\includegraphics[width=0.9\textwidth]{ventanas_packsong.png}
 	\caption{Ventanas de PackSong.}
 	\label{fig:flujo-uso}
 \end{figure}
@@ -369,40 +396,55 @@ Es la ventana con la que inicia la aplicación. Se divide en cinco zonas (figura
 
 \subsection{Menús}
 
+Las opciones de los menús se muestran en la figura~\ref{fig:menus} y se describen en la tabla~\ref{tab:menus}.
+
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.85\textwidth]{menus.png}
 	\caption{Opciones de los menús.}
+	\label{fig:menus}
 \end{figure}
 
-\begin{singlespace}
-\begin{tabularx}{\textwidth}{|l|L|}
-	\hline
-	\textbf{Opción} & \textbf{Qué hace} \\ \hline
-	\menu{Archivo}{Nueva compra} & Borra la lista para empezar otra compra. Conserva la configuración de la bolsa. \\ \hline
-	\menu{Archivo}{Cargar compra de ejemplo} & Llena la tabla con los cinco productos del ejemplo de la documentación. \\ \hline
-	\menu{Archivo}{Salir} & Cierra la aplicación. \\ \hline
-	\menu{Bolsas}{Configurar bolsa\ldots} & Cambia el límite de peso y el máximo de productos. \\ \hline
-	\menu{Bolsas}{Empacar} & Empacado automático. \\ \hline
-	\menu{Bolsas}{Modo juego} & Abre el modo juego con la compra actual. \\ \hline
-	\menu{Ayuda}{Reglas de empacado} & Muestra las reglas R1 a R7. \\ \hline
-	\menu{Ayuda}{Acerca de PackSong} & Créditos del proyecto. \\ \hline
-\end{tabularx}
-\end{singlespace}
+\begin{table}[H]
+	\centering
+	\caption{Opciones de los menús.}
+	\label{tab:menus}
+	\begin{singlespace}
+	\begin{tabularx}{\textwidth}{|l|L|}
+		\hline
+		\textbf{Opción} & \textbf{Qué hace} \\ \hline
+		\menu{Archivo}{Nueva compra} & Borra la lista para empezar otra compra. Conserva la configuración de la bolsa. \\ \hline
+		\menu{Archivo}{Cargar compra de ejemplo} & Llena la tabla con los cinco productos del ejemplo de la documentación. \\ \hline
+		\menu{Archivo}{Salir} & Cierra la aplicación. \\ \hline
+		\menu{Bolsas}{Configurar bolsa\ldots} & Cambia el límite de peso y el máximo de productos. \\ \hline
+		\menu{Bolsas}{Empacar} & Empacado automático. \\ \hline
+		\menu{Bolsas}{Modo juego} & Abre el modo juego con la compra actual. \\ \hline
+		\menu{Ayuda}{Reglas de empacado} & Muestra las reglas R1 a R7. \\ \hline
+		\menu{Ayuda}{Acerca de PackSong} & Créditos del proyecto. \\ \hline
+	\end{tabularx}
+	\end{singlespace}
+\end{table}
 
 \subsection{Capturar un producto}
 \label{sec:captura}
 
-\begin{singlespace}
-\begin{tabularx}{\textwidth}{|l|L|}
-	\hline
-	\textbf{Campo} & \textbf{Qué se escribe} \\ \hline
-	Nombre & Nombre del producto. Por ejemplo: \emph{Leche 1 L}. \\ \hline
-	Categoría & Una de las seis categorías: Limpieza, Comida lista, Frutas y verduras, Carnes crudas, Fríos o Abarrotes. Cada una tiene un color que se usa en las bolsas y en los paquetes del modo juego. \\ \hline
-	Peso (g) & Peso en gramos, como número entero mayor que cero. Por ejemplo: \texttt{1000}. \\ \hline
-	Frágil & Marcar la casilla si el producto se daña con peso encima (huevos, vidrio, pan delicado). \\ \hline
-\end{tabularx}
-\end{singlespace}
+Los datos de cada producto se describen en la tabla~\ref{tab:campos}.
+
+\begin{table}[H]
+	\centering
+	\caption{Campos para capturar un producto.}
+	\label{tab:campos}
+	\begin{singlespace}
+	\begin{tabularx}{\textwidth}{|l|L|}
+		\hline
+		\textbf{Campo} & \textbf{Qué se escribe} \\ \hline
+		Nombre & Nombre del producto. Por ejemplo: \emph{Leche 1 L}. \\ \hline
+		Categoría & Una de las seis categorías: Limpieza, Comida lista, Frutas y verduras, Carnes crudas, Fríos o Abarrotes. Cada una tiene un color que se usa en las bolsas y en los paquetes del modo juego. \\ \hline
+		Peso (g) & Peso en gramos, como número entero mayor que cero. Por ejemplo: \texttt{1000}. \\ \hline
+		Frágil & Marcar la casilla si el producto se daña con peso encima (huevos, vidrio, pan delicado). \\ \hline
+	\end{tabularx}
+	\end{singlespace}
+\end{table}
 
 Al presionar \boton{Agregar}, o \tecla{Enter} en el campo de nombre o de peso, el producto pasa al final de la tabla, el formulario se limpia y el cursor regresa al nombre, listo para el siguiente producto.
 
@@ -455,7 +497,7 @@ Muestra el número de productos, el peso total, la capacidad de la bolsa configu
 \section{Configurar la bolsa}
 % ============================================================
 
-Todas las bolsas de una compra son iguales. Para cambiar sus límites se usa \boton{Configurar bolsa\ldots} (figura~\ref{fig:capacidad}).
+Todas las bolsas de una compra son iguales. Para cambiar sus límites se usa \boton{Configurar bolsa\ldots} (figura~\ref{fig:capacidad} y tabla~\ref{tab:capacidad}).
 
 \begin{figure}[H]
 	\centering
@@ -464,14 +506,19 @@ Todas las bolsas de una compra son iguales. Para cambiar sus límites se usa \bo
 	\label{fig:capacidad}
 \end{figure}
 
-\begin{singlespace}
-\begin{tabularx}{\textwidth}{|l|l|l|L|}
-	\hline
-	\textbf{Campo} & \textbf{Omisión} & \textbf{Rango} & \textbf{Regla} \\ \hline
-	Límite de peso (g) & 3000 & 100 a 100\,000 & R6: la suma de pesos de una bolsa no lo rebasa. \\ \hline
-	Máximo de productos & 6 & 1 a 50 & R7: cantidad máxima de productos por bolsa. \\ \hline
-\end{tabularx}
-\end{singlespace}
+\begin{table}[H]
+	\centering
+	\caption{Límites de la bolsa.}
+	\label{tab:capacidad}
+	\begin{singlespace}
+	\begin{tabularx}{\textwidth}{|l|l|l|L|}
+		\hline
+		\textbf{Campo} & \textbf{Omisión} & \textbf{Rango} & \textbf{Regla} \\ \hline
+		Límite de peso (g) & 3000 & 100 a 100\,000 & R6: la suma de pesos de una bolsa no lo rebasa. \\ \hline
+		Máximo de productos & 6 & 1 a 50 & R7: cantidad máxima de productos por bolsa. \\ \hline
+	\end{tabularx}
+	\end{singlespace}
+\end{table}
 
 Las flechas de cada campo suben o bajan el valor (de 100 en 100 para el peso). \boton{Aceptar} aplica los cambios y \boton{Cancelar} los descarta. La nueva capacidad aparece en la barra de estado.
 
@@ -503,8 +550,9 @@ El encabezado indica cuántas bolsas se usaron y cuántos productos se empacaron
 \begin{itemize}
 	\item Los productos se apilan \textbf{de abajo hacia arriba}, en el orden en que se meten. El de hasta abajo es el más pesado.
 	\item Cada producto se pinta con el color de su categoría, con su nombre y su peso.
-	\item Los productos frágiles tienen borde punteado y la marca \emph{(frágil)}.
-	\item Al pie de cada bolsa se indica el peso usado y la cantidad de productos, contra los límites configurados.
+	\item Los productos frágiles tienen borde punteado y la marca \textcolor{red!70!black}{\textbf{FRÁGIL}}.
+	\item La etiqueta \emph{fríos} indica una bolsa que solo contiene productos fríos (regla R3).
+	\item Las dos barras inferiores muestran el uso del peso y de la cantidad, contra los límites configurados. Son verdes por debajo del 80\,\%, ámbar entre el 80 y el 99\,\% y rojas cuando la bolsa está llena.
 \end{itemize}
 
 \subsection{Pestaña \emph{Intercambio con Mercury}}
@@ -593,25 +641,31 @@ Cuando ya no quedan paquetes, aparece un cuadro con los aciertos, los errores y 
 \section{Reglas de empacado}
 % ============================================================
 
-Estas son las reglas que aplica el motor, tanto en el empacado automático como en el modo juego. También se pueden consultar con \menu{Ayuda}{Reglas de empacado}.
+Estas son las reglas que aplica el motor, tanto en el empacado automático como en el modo juego (tablas~\ref{tab:reglas} y \ref{tab:compat}). También se pueden consultar con \menu{Ayuda}{Reglas de empacado}.
 
-\begin{singlespace}
-\begin{tabularx}{\textwidth}{|l|L|}
-	\hline
-	\textbf{Regla} & \textbf{Descripción} \\ \hline
-	R1 & Los productos de limpieza no van con ningún alimento (comida lista, frutas y verduras, carnes crudas, fríos ni abarrotes). \\ \hline
-	R2 & Las carnes crudas no van con comida lista ni con frutas y verduras. \\ \hline
-	R3 & Los fríos van juntos y en una bolsa aparte: una bolsa con fríos solo admite fríos. \\ \hline
-	R4 & Ningún producto puede quedar encima de un producto frágil, salvo otro frágil. \\ \hline
-	R5 & Los productos no frágiles se acomodan de mayor a menor peso, de abajo hacia arriba. \\ \hline
-	R6 & La suma de los pesos de una bolsa no rebasa su límite de peso. \\ \hline
-	R7 & La cantidad de productos de una bolsa no rebasa su máximo. \\ \hline
-\end{tabularx}
-\end{singlespace}
+\begin{table}[H]
+	\centering
+	\caption{Reglas de empacado.}
+	\label{tab:reglas}
+	\begin{singlespace}
+	\begin{tabularx}{\textwidth}{|l|L|}
+		\hline
+		\textbf{Regla} & \textbf{Descripción} \\ \hline
+		R1 & Los productos de limpieza no van con ningún alimento (comida lista, frutas y verduras, carnes crudas, fríos ni abarrotes). \\ \hline
+		R2 & Las carnes crudas no van con comida lista ni con frutas y verduras. \\ \hline
+		R3 & Los fríos van juntos y en una bolsa aparte: una bolsa con fríos solo admite fríos. \\ \hline
+		R4 & Ningún producto puede quedar encima de un producto frágil, salvo otro frágil. \\ \hline
+		R5 & Los productos no frágiles se acomodan de mayor a menor peso, de abajo hacia arriba. \\ \hline
+		R6 & La suma de los pesos de una bolsa no rebasa su límite de peso. \\ \hline
+		R7 & La cantidad de productos de una bolsa no rebasa su máximo. \\ \hline
+	\end{tabularx}
+	\end{singlespace}
+\end{table}
 
 \begin{table}[H]
 	\centering
 	\caption{Compatibilidad entre categorías.}
+	\label{tab:compat}
 	\begin{singlespace}
 	\small
 	\begin{tabular}{|l|c|c|c|c|c|c|}
@@ -641,11 +695,21 @@ producto("Huevos (12)", abarrotes, 700, si).
 \end{verbatim}
 \end{singlespace}
 
-Cada término termina en punto. Para ejecutar la consulta desde la terminal:
+Cada término termina en punto. El archivo se guarda en la carpeta \texttt{mercury}, junto a \texttt{packsong.exe} (figura~\ref{fig:compra-txt}).
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.75\textwidth]{archivo_compra_en_gestor_archivos.png}
+	\caption{Archivo \texttt{compra.txt} en la carpeta \texttt{mercury}.}
+	\label{fig:compra-txt}
+\end{figure}
+
+Para ejecutar la consulta desde la terminal:
 
 \begin{singlespace}\footnotesize
 \begin{verbatim}
-mercury/packsong.exe < compra.txt
+cd mercury
+./packsong.exe < compra.txt
 \end{verbatim}
 \end{singlespace}
 
@@ -653,7 +717,7 @@ mercury/packsong.exe < compra.txt
 \section{Mensajes de error}
 % ============================================================
 
-Los errores se muestran en un cuadro de mensaje con el título \emph{Error}. Los que detecta el motor de Mercury (datos que no se pueden empacar) se muestran tal como los escribe el motor (figura~\ref{fig:error-motor}).
+Los errores se muestran en un cuadro de mensaje con el título \emph{Error}. Los que detecta el motor de Mercury (datos que no se pueden empacar) se muestran tal como los escribe el motor (figura~\ref{fig:error-motor}). La tabla~\ref{tab:errores} resume los mensajes y qué hacer en cada caso.
 
 \begin{figure}[H]
 	\centering
@@ -662,17 +726,22 @@ Los errores se muestran en un cuadro de mensaje con el título \emph{Error}. Los
 	\label{fig:error-motor}
 \end{figure}
 
-\begin{singlespace}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{5.6cm}|L|}
-	\hline
-	\textbf{Mensaje} & \textbf{Qué hacer} \\ \hline
-	La lista de productos está vacía. & Agregar al menos un producto antes de empacar o jugar. \\ \hline
-	El producto «X» (N g) rebasa el límite de peso de la bolsa (M g). & Ese producto no cabe en ninguna bolsa (R6). Aumentar el límite de peso en \boton{Configurar bolsa\ldots} o quitar el producto. \\ \hline
-	No se encontró el motor de Mercury (packsong.exe). & Compilar el motor (sección 3) y abrir la interfaz desde la carpeta del proyecto con \texttt{ejecutar.bat} (figura~\ref{fig:motor-no}). \\ \hline
-	Respuesta no válida del motor & El motor no pudo ejecutarse bien; el mensaje muestra lo que escribió. Si menciona \texttt{libwinpthread-1.dll}, recompilar el motor con \texttt{-{}-linkage static}. \\ \hline
-	Consulta mal escrita / Producto mal escrito & El motor recibió texto que no es un término válido. Puede pasar al probar el motor desde la terminal con un archivo editado a mano. \\ \hline
-\end{tabularx}
-\end{singlespace}
+\begin{table}[H]
+	\centering
+	\caption{Mensajes de error.}
+	\label{tab:errores}
+	\begin{singlespace}
+	\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{5.6cm}|L|}
+		\hline
+		\textbf{Mensaje} & \textbf{Qué hacer} \\ \hline
+		La lista de productos está vacía. & Agregar al menos un producto antes de empacar o jugar. \\ \hline
+		El producto «X» (N g) rebasa el límite de peso de la bolsa (M g). & Ese producto no cabe en ninguna bolsa (R6). Aumentar el límite de peso en \boton{Configurar bolsa\ldots} o quitar el producto. \\ \hline
+		No se encontró el motor de Mercury (packsong.exe). & Compilar el motor (sección~3) y abrir la interfaz desde la carpeta del proyecto con \texttt{ejecutar.bat} (figura~\ref{fig:motor-no}). \\ \hline
+		Respuesta no válida del motor & El motor no pudo ejecutarse bien; el mensaje muestra lo que escribió. Si menciona \texttt{libwinpthread-1.dll}, recompilar el motor con \texttt{-{}-linkage static}. \\ \hline
+		Consulta mal escrita / Producto mal escrito & El motor recibió texto que no es un término válido. Puede pasar al probar el motor desde la terminal con un archivo editado a mano. \\ \hline
+	\end{tabularx}
+	\end{singlespace}
+\end{table}
 
 \begin{figure}[H]
 	\centering
@@ -689,7 +758,7 @@ Los errores se muestran en un cuadro de mensaje con el título \emph{Error}. Los
 
 \textbf{¿Por qué los huevos quedaron con el pollo crudo?} Los huevos son abarrotes, y los abarrotes sí son compatibles con las carnes crudas. Como son frágiles, se meten al final y quedan encima.
 
-\textbf{¿El empacado automático usa siempre el menor número de bolsas?} No, Usa el primer ajuste, que es sencillo y predecible pero no garantiza el mínimo, si quieres mejorar esto programalo tu. En el modo juego a veces se puede hacer mejor.
+\textbf{¿El empacado automático usa siempre el menor número de bolsas?} No, usa el primer ajuste, que es sencillo y predecible pero no garantiza el mínimo, si quieres mejorar esto prográmalo tú. En el modo juego a veces se puede hacer mejor.
 
 \textbf{¿Puedo cambiar las reglas desde la interfaz?} No. Las reglas viven solo en el motor de Mercury (archivo \texttt{mercury/reglas.m}). Para cambiarlas hay que modificar ese archivo y recompilar el motor, la interfaz no necesita cambios.
 

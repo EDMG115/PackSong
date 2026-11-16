@@ -2,10 +2,8 @@
 dist/
 gui/build/
 
-# Mercury (mmc --make)
+# Mercury (mmc --make). El ejecutable packsong.exe sí se versiona.
 mercury/Mercury/
-mercury/*.exe
-mercury/packsong
 mercury/*.err
 mercury/*.mh
 mercury/*.mih
@@ -17,6 +15,7 @@ mercury/*.o
 mercury/*.c
 
 # ---- LaTeX ----
+doc/**/.build/
 *.aux
 *.log
 *.toc

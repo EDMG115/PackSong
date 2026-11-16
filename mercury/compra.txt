@@ -1,3 +1,0 @@
-capacidad(3000, 6).
-producto("Cloro 1 L", limpieza, 1100, no).
-producto("Huevos (12)", abarrotes, 700, si).

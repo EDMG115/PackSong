@@ -82,7 +82,7 @@ class VentanaJuego extends JFrame {
         add(abajo, BorderLayout.SOUTH);
 
         reiniciar();
-        setSize(1000, 720);
+        setSize(1040, 800);
         setLocationRelativeTo(principal);
     }
 
