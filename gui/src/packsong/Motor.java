@@ -6,24 +6,22 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Comunicación con el motor escrito en Mercury (packsong.exe).
- *
+/** 
  * Mercury no tiene biblioteca gráfica, así que el motor es un programa de
- * consola. Para cada consulta se ejecuta como proceso hijo: se le escriben
+ * consola, para cada consulta se ejecuta como proceso, se le escriben
  * términos de Mercury por su entrada estándar y se lee su respuesta por la
- * salida estándar. Esta clase no aplica ninguna regla: solo transporta.
- */
+ * salida estándar.
+*/
 class Motor {
 
-    /** Ejecutable del motor, o null si no se encontró. */
+    // Ejecutable del motor, o null si no se encontró. 
     static File ejecutable = buscar();
 
-    /** Último texto enviado y recibido (se muestra en la ventana de resultado). */
+    // Último texto enviado y recibido (se muestra en la ventana de resultado). 
     static String ultimaEntrada = "";
     static String ultimaSalida = "";
 
-    /** Busca packsong.exe en la carpeta actual, en dist y en mercury. */
+    // Busca packsong.exe en la carpeta actual, en dist y en mercury. 
     static File buscar() {
         String nombre = System.getProperty("os.name").toLowerCase().contains("win")
                 ? "packsong.exe" : "packsong";
@@ -36,12 +34,9 @@ class Motor {
         return null;
     }
 
-    /**
-     * Empacado automático. Envía la capacidad y un producto por línea; el
-     * motor responde una línea bolsa(N, [productos]) por cada bolsa.
-     *
-     * @return cada bolsa como lista de productos, de abajo hacia arriba
-     */
+    
+    // Empacado automático. Envía la capacidad y un producto por línea
+    
     static List<List<Producto>> empacar(int pesoMax, int productosMax, List<Producto> productos)
             throws Exception {
         StringBuilder entrada = new StringBuilder();
@@ -57,11 +52,8 @@ class Motor {
         return bolsas;
     }
 
-    /**
-     * Modo juego: pregunta si el producto puede ir encima de la bolsa.
-     *
-     * @return null si es válido, o el motivo por el que no se puede
-     */
+    // Modo juego: pregunta si el producto puede ir encima de la bolsa.
+
     static String verificar(int pesoMax, int productosMax, Producto producto, List<Producto> bolsa)
             throws Exception {
         StringBuilder lista = new StringBuilder();
@@ -77,7 +69,7 @@ class Motor {
         return (String) respuesta.args().get(0);              // invalido("motivo")
     }
 
-    /** Ejecuta el motor con la entrada dada y devuelve los términos que contestó. */
+    // Ejecuta el motor con la entrada dada y devuelve los términos que contestó. 
     private static List<Object> consultar(String entrada) throws Exception {
         if (ejecutable == null) {
             throw new Exception("No se encontró el motor de Mercury (packsong.exe).\n"
@@ -108,7 +100,7 @@ class Motor {
         return terminos;
     }
 
-    /** Convierte una lista de términos producto/4 en objetos Producto. */
+    // Convierte una lista de términos producto(x,x,x,x) en objetos Producto. 
     private static List<Producto> productos(List<?> terminos) {
         List<Producto> lista = new ArrayList<>();
         for (Object o : terminos) {
@@ -123,19 +115,11 @@ class Motor {
 
     // ------------------------------------------------------------------
 
-    /**
-     * Término compuesto de Mercury: nombre(args). Un átomo como valido es un
-     * término sin argumentos. Los argumentos pueden ser Termino, String,
-     * Integer o List.
-     */
+
     record Termino(String nombre, List<Object> args) {
     }
 
-    /**
-     * Lector mínimo de la sintaxis de términos de Mercury (lo que produce
-     * io.write): átomos, estructuras, cadenas, enteros y listas, cada
-     * término terminado en punto.
-     */
+    // Lector del texto recibido, basicamente traduce lo recibido para normalizarlo.
     private static class Lector {
         private final String s;
         private int i;
@@ -207,7 +191,7 @@ class Motor {
             return t;
         }
 
-        /** Cadena entre comillas; resuelve \" \\ \n y los escapes numéricos \NNN\ y \xHH\. */
+        // Cadena entre comillas; resuelve \" \\ \n y los escapes numéricos \NNN\ y \xHH\. 
         private String cadena() {
             i++;
             StringBuilder b = new StringBuilder();

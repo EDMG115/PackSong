@@ -31,7 +31,7 @@ class VentanaJuego extends JFrame {
 
     private final VentanaPrincipal principal;
     private final List<Producto> compra;
-    private final int solucionBolsas;          // bolsas del empacado automático
+    private final int solucionBolsas; // bolsas del empacado automático
 
     private final List<Producto> pendientes = new ArrayList<>();
     private final List<List<Producto>> bolsas = new ArrayList<>();
@@ -130,7 +130,7 @@ class VentanaJuego extends JFrame {
         paquete.setBackground(p.categoria().claro());
         paquete.setBorder(BorderFactory.createCompoundBorder(
                 p.fragil() ? BorderFactory.createDashedBorder(p.categoria().color, 2, 4, 3, true)
-                           : BorderFactory.createLineBorder(p.categoria().color, 2, true),
+                        : BorderFactory.createLineBorder(p.categoria().color, 2, true),
                 BorderFactory.createEmptyBorder(4, 4, 4, 4)));
         paquete.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         paquete.setName(String.valueOf(indice));
@@ -145,7 +145,10 @@ class VentanaJuego extends JFrame {
         return paquete;
     }
 
-    /** Hace que una bolsa acepte paquetes soltados encima (indiceBolsa -1 = bolsa nueva). */
+    /**
+     * Hace que una bolsa acepte paquetes soltados encima (indiceBolsa -1 = bolsa
+     * nueva).
+     */
     private PanelBolsa crearDestino(PanelBolsa bolsa, int indiceBolsa) {
         bolsa.setTransferHandler(new TransferHandler() {
             @Override
@@ -182,7 +185,7 @@ class VentanaJuego extends JFrame {
             return;
         }
 
-        if (motivo == null) {                        // válido
+        if (motivo == null) { // válido
             aciertos++;
             pendientes.remove(indicePaquete);
             if (indiceBolsa < 0) {
@@ -192,7 +195,7 @@ class VentanaJuego extends JFrame {
             }
             mostrar("Correcto: «" + producto.nombre() + "» se quedó en " + nombreBolsa + ".",
                     new Color(0x2E7D32));
-        } else {                                     // inválido: el paquete se queda en la lista
+        } else { // inválido: el paquete se queda en la lista
             errores++;
             mostrar("Incorrecto: «" + producto.nombre() + "» no puede ir en " + nombreBolsa + ". "
                     + motivo, new Color(0xC62828));
