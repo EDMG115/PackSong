@@ -6,8 +6,6 @@ Mercury  y la **interfaz
 gráfica** en Java Swing. Las dos partes se comunican por texto: la GUI lanza el
 motor de Mercury y le envía términos.
 
-Proyecto de *Programación Lógica y Funcional* — TecNM, Instituto Tecnológico de
-Chihuahua II.
 
 ## Estructura
 
