@@ -36,16 +36,15 @@ import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.table.DefaultTableModel;
 
-/**
+/*
  * Ventana principal de PackSong: captura de productos, configuración de la
  * bolsa y acceso al empacado automático y al modo juego.
- *
  * Solo revisa el formato de lo que se captura (nombre no vacío, peso entero
  * positivo). Las reglas de empacado las aplica el motor de Mercury.
  */
 public class VentanaPrincipal extends JFrame {
 
-    /** Icono de la aplicación. */
+    // Icono de la aplicación.
     static final Image ICONO = new ImageIcon(
             VentanaPrincipal.class.getResource("icono.png")
     ).getImage();
@@ -76,6 +75,7 @@ public class VentanaPrincipal extends JFrame {
     final JCheckBox campoFragil = new JCheckBox("Sí");
     final JLabel estado = new JLabel();
 
+    // Arranca la aplicación con la apariencia del sistema operativo.
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             try {
@@ -90,6 +90,7 @@ public class VentanaPrincipal extends JFrame {
         });
     }
 
+    // Arma la ventana: formulario, tabla, botones y barra de estado.
     VentanaPrincipal() {
         super("PackSong — Empacador de productos");
 
@@ -233,6 +234,7 @@ public class VentanaPrincipal extends JFrame {
     // Captura
     // ------------------------------------------------------------------
 
+    // Agrega el producto del formulario después de revisar el nombre y el peso.
     void agregar() {
         String nombre = campoNombre.getText().trim();
 
@@ -277,6 +279,7 @@ public class VentanaPrincipal extends JFrame {
         actualizar();
     }
 
+    // Quita el producto seleccionado en la tabla.
     void eliminar() {
         int fila = vistaTabla.getSelectedRow();
 
@@ -286,6 +289,7 @@ public class VentanaPrincipal extends JFrame {
         }
     }
 
+    // Quita todos los productos después de confirmar.
     void limpiar() {
         if (!productos.isEmpty()
                 && JOptionPane.showConfirmDialog(
@@ -300,6 +304,7 @@ public class VentanaPrincipal extends JFrame {
         }
     }
 
+    // Limpia la lista y el formulario para empezar otra compra.
     void nuevaCompra() {
         productos.clear();
 
@@ -310,7 +315,7 @@ public class VentanaPrincipal extends JFrame {
         actualizar();
     }
 
-    /** Compra del ejemplo de la sección 6.1 de la documentación técnica. */
+    // Carga la compra del ejemplo de la documentación técnica.
     void cargarEjemplo() {
         productos.clear();
         productos.addAll(ejemplo());
@@ -318,6 +323,7 @@ public class VentanaPrincipal extends JFrame {
         actualizar();
     }
 
+    // Los cinco productos del ejemplo: cloro, pollo, manzanas, huevos y leche.
     static List<Producto> ejemplo() {
         return List.of(
                 new Producto(
@@ -353,7 +359,7 @@ public class VentanaPrincipal extends JFrame {
         );
     }
 
-    /** Actualiza la tabla y la barra de estado. */
+    // Vuelve a llenar la tabla y la barra de estado.
     void actualizar() {
         tabla.setRowCount(0);
 
@@ -389,6 +395,7 @@ public class VentanaPrincipal extends JFrame {
     // Bolsa
     // ------------------------------------------------------------------
 
+    // Pide el límite de peso y el máximo de productos en un cuadro de diálogo.
     void configurarBolsa() {
         JSpinner peso = new JSpinner(
                 new SpinnerNumberModel(pesoMax, 100, 100000, 100)
@@ -427,6 +434,7 @@ public class VentanaPrincipal extends JFrame {
     // Empacado y modo juego
     // ------------------------------------------------------------------
 
+    // Pide el empacado a Mercury y abre la ventana de resultado.
     void empacar() {
         List<List<Producto>> bolsas = pedirEmpacado();
 
@@ -442,8 +450,8 @@ public class VentanaPrincipal extends JFrame {
         }
     }
 
+    // Abre el modo juego; primero se obtiene la solución automática para compararla al final.
     void modoJuego() {
-        // Se obtiene primero la solución automática.
         List<List<Producto>> solucion = pedirEmpacado();
 
         if (solucion != null) {
@@ -455,7 +463,7 @@ public class VentanaPrincipal extends JFrame {
         }
     }
 
-    /** Llama al motor y muestra los errores si existen. */
+    // Llama al motor; si hay un error lo muestra y regresa null.
     List<List<Producto>> pedirEmpacado() {
         if (productos.isEmpty()) {
             error(
@@ -480,9 +488,7 @@ public class VentanaPrincipal extends JFrame {
     // Ayuda
     // ------------------------------------------------------------------
 
-    /**
-     * Muestra las reglas de empacado utilizando componentes nativos de Swing.
-     */
+    // Muestra las reglas R1 a R7 en un cuadro de diálogo.
     void mostrarReglas() {
 
         JTextArea texto = new JTextArea("""
@@ -522,9 +528,7 @@ public class VentanaPrincipal extends JFrame {
         );
     }
 
-    /**
-     * Muestra la información del proyecto.
-     */
+    // Muestra los créditos del proyecto con el icono.
     void acercaDe() {
 
         JTextArea texto = new JTextArea("""
@@ -582,6 +586,7 @@ public class VentanaPrincipal extends JFrame {
     // Utilidades
     // ------------------------------------------------------------------
 
+    // Muestra un mensaje de error.
     void error(String mensaje) {
         JOptionPane.showMessageDialog(
                 this,
@@ -591,12 +596,14 @@ public class VentanaPrincipal extends JFrame {
         );
     }
 
+    // Crea un botón con su acción, lo usan todas las ventanas.
     static JButton boton(String texto, ActionListener accion) {
         JButton b = new JButton(texto);
         b.addActionListener(accion);
         return b;
     }
 
+    // Crea una opción de menú con su atajo de teclado (Ctrl+N o una tecla F).
     static JMenuItem opcion(
             String texto,
             int tecla,

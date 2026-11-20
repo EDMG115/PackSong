@@ -1,20 +1,25 @@
 
+% Documentación técnica de PackSong, hay que compilarla dos veces con pdfLaTeX para que salgan bien los índices.
 \documentclass[12pt,a4paper]{article}
 
 % ---------- Idioma y codificación ----------
+% Esto es para que LaTeX entienda los acentos y la ñ sin escribirlos raro.
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[spanish,es-nodecimaldot,es-tabla]{babel}
 
 % ---------- Fuente Helvetica (para igualar Arial) ----------
 \usepackage{lmodern} % solo para la fuente monoespaciada del código
+% Este es el tipo de letra, Helvetica es la que más se parece a Arial, que es la que se pidió.
 \usepackage{helvet}
 \renewcommand{\familydefault}{\sfdefault}
 
 % ---------- Página ----------
+% Márgenes de la hoja, son los mismos que usa la portada.
 \usepackage[a4paper,left=2.5cm,right=2.5cm,bottom=2cm]{geometry}
 
 % ---------- Paquetes ----------
+% Paquetes para imágenes, tablas, listas y espaciado, sin ellos no compila casi nada de lo de abajo.
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{tabularx}
@@ -26,13 +31,17 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{xcolor}
+% listings es el que pinta bonito el código de Mercury.
 \usepackage{listings}
+% tikz ya solo se usa para el árbol de resolución y el diagrama de módulos, lo demás ya son imágenes.
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
 
+% Carpetas donde LaTeX busca las imágenes, así no hay que escribir la ruta completa cada vez.
 \graphicspath{{img/}{../img/}{../manual/img/}}
 
 % ---------- Código Mercury ----------
+% LaTeX no conoce Mercury, así que aquí le decimos cuáles son sus palabras reservadas.
 \lstdefinelanguage{Mercury}{
 	morekeywords={module,interface,implementation,import_module,end_module,
 		type,pred,func,is,det,semidet,if,then,else,not,in,out,di,uo},
@@ -56,6 +65,7 @@
 	tabsize=4,
 	showstringspaces=false,
 	captionpos=b,
+	% Truco para que los acentos dentro del código no truenen la compilación.
 	literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
 		{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
 		{ñ}{{\~n}}1 {Ñ}{{\~N}}1,
@@ -63,6 +73,7 @@
 \renewcommand{\lstlistingname}{Código}
 
 % ---------- Notación lógica ----------
+% Atajos para escribir las fórmulas lógicas más rápido y que todas se vean igual.
 \newcommand{\pr}[1]{\mathit{#1}}     % predicado o función
 \newcommand{\cte}[1]{\mathtt{#1}}    % constante
 \newcommand{\cl}[1]{\{\,#1\,\}}      % cláusula como conjunto
@@ -72,6 +83,7 @@
 \titleformat{\section}[block]
 {\centering\fontsize{14}{21}\selectfont\bfseries}
 {\thesection.}{0.5em}{\MakeUppercase}
+% Con esto cada título principal empieza en su propia hoja.
 \newcommand{\sectionbreak}{\clearpage}
 % Subtítulos: Arial 12 negritas
 \titleformat{\subsection}[block]
@@ -82,11 +94,13 @@
 
 \captionsetup{font=small,labelfont=bf}
 \setlist{itemsep=2pt,topsep=4pt}
+% Columna que se ajusta sola al ancho de la tabla, la usamos en casi todas las tablas.
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 
 % ============================================================
 % VARIABLES DE LA PORTADA
 % ============================================================
+% La portada la hizo uno de los integrantes del equipo, para otro trabajo solo se cambian estos datos.
 \newcommand{\Institucion}{TECNOLÓGICO NACIONAL DE MÉXICO}
 \newcommand{\Campus}{INSTITUTO TECNOLÓGICO DE CHIHUAHUA II}
 \newcommand{\Carrera}{INGENIERÍA EN SISTEMAS COMPUTACIONALES}
@@ -98,6 +112,7 @@
 \newcommand{\LogoTecNM}{PORTADA-Logo_tecnm.png}
 \newcommand{\LogoCampus}{PORTADA-Logo_TECII.png}
 
+% Tabla con los nombres y números de control del equipo.
 \newcommand{\Integrantes}{
 	\renewcommand{\arraystretch}{1.55}
 	\begin{tabular}{@{}l@{\hspace{0.3cm}}l@{}}
@@ -111,10 +126,12 @@
 
 % ============================================================
 \begin{document}
+% Para que las comillas dobles se vean normales y el español no las cambie.
 \shorthandoff{"}
 \pagenumbering{gobble} % numero de pagina a partir de la introduccion
 
 % ---------- Portada ----------
+% Aquí empieza la portada, todo va centrado.
 \begin{center}
 	{\fontsize{19.5}{22}\selectfont\bfseries \Institucion\par}
 	\vspace{0.32cm}
@@ -148,12 +165,14 @@
 \end{center}
 
 % ---------- Cuerpo: Arial 12, interlineado 1.5 ----------
+% Interlineado de 1.5 para todo el documento, como en los lineamientos.
 \setstretch{1.5}
 \setlength{\parskip}{6pt}
 \setlength{\parindent}{0pt}
 \setlength{\emergencystretch}{3em}
 \renewcommand{\arraystretch}{1.35}
 
+% Índice general, de figuras y de tablas, se llenan solos al compilar dos veces.
 \tableofcontents
 \listoffigures
 \listoftables
@@ -203,6 +222,7 @@ Con esta información el compilador reordena las metas de cada cláusula y gener
 
 La entrada y salida de datos en Mercury se controla mediante una variable especial llamada \texttt{IO}, que representa el estado del entorno con el que interactúa el programa. Para realizar estas operaciones se utilizan dos argumentos: uno representa el estado antes de la operación y el otro representa el estado después de realizarla. La notación \texttt{!IO} es una forma abreviada de representar ambos argumentos.
 
+% El \\ al final del párrafo deja un renglón de espacio antes del código.
 Todo programa en Mercury comienza su ejecución en el predicado principal llamado \texttt{main/2}, que recibe estos dos argumentos para gestionar las operaciones de entrada y salida. Por ejemplo: \\
 
 
@@ -267,6 +287,7 @@ Para el desarrollo del programa se definieron dos objetos diferentes que permite
 
 Cada producto capturado debe de contar con cuatro datos diferentes (tabla~\ref{tab:producto}).
 
+% Aquí agregamos la tabla con los datos que lleva cada producto.
 \begin{table}[H]
 	\centering
 	\caption{Atributos del producto.}
@@ -283,6 +304,7 @@ Cada producto capturado debe de contar con cuatro datos diferentes (tabla~\ref{t
 	\end{singlespace}
 \end{table}
 
+% Tabla de categorías con ejemplos de productos que se compran en cualquier súper.
 \begin{table}[H]
 	\centering
 	\caption{Categorías de producto.}
@@ -301,6 +323,7 @@ Cada producto capturado debe de contar con cuatro datos diferentes (tabla~\ref{t
 	\end{singlespace}
 \end{table}
 
+% Los tres \\ del final son para bajar el código y que no quede pegado al texto.
 En Mercury estas categorías se representan de la siguiente forma. La declaración \texttt{:- type} define un tipo nuevo, después de \texttt{--->} se escriben los valores que puede tomar, separados por punto y coma. En \texttt{producto}, cada campo se escribe como \texttt{nombre :: tipo}, lo que permite consultarlo después, por ejemplo con \texttt{Producto \^{} peso}. \\ \\ \\
 
 \begin{lstlisting}
@@ -327,6 +350,7 @@ En Mercury estas categorías se representan de la siguiente forma. La declaraci�
 
 Para evitar complicar el programa, todas las bolsas de una compra son iguales y se definen con dos límites que el usuario puede configurar (tabla~\ref{tab:bolsa}). Una bolsa en uso guarda además la lista de productos que contiene, ordenada de abajo hacia arriba.
 
+% Tabla con los límites de la bolsa.
 \begin{table}[H]
 	\centering
 	\caption{Atributos de la bolsa.}
@@ -373,6 +397,7 @@ Las restricciones son las reglas que se definieron para que el reparto se haga c
 
 La tabla~\ref{tab:compat} resume estas tres reglas, agrupando las categorías definidas con anterioridad.
 
+% Esta tabla estuvo fea de hacer, hay que revisar celda por celda que coincida con las reglas.
 \begin{table}[H]
 	\centering
 	\caption{Compatibilidad entre categorías.}
@@ -424,6 +449,7 @@ El reparto se hace de forma similar al algoritmo de asignación de memoria de pr
 
 Cada producto se agrega siempre en la parte superior de la bolsa. Por eso el orden en que se procesan los productos es también el orden de acomodo, y las reglas R4 y R5 se cumplen sin necesidad de reacomodar nada. El diagrama de la figura~\ref{fig:flujo} muestra el proceso completo.
 
+% Antes este diagrama estaba hecho en tikz, lo cambiamos por una imagen porque quedaba más limpio.
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.8\textwidth]{diagrama_flujo_datos.png}
@@ -477,6 +503,7 @@ En el modo juego el flujo es el mismo, pero la consulta es distinta: Java envía
 
 Los datos que Java envía se escriben con la sintaxis de Mercury, terminados en punto. Así el motor puede leerlos con \texttt{io.read}. Un ejemplo de la comunicación en el empacado automático es el siguiente:
 
+% verbatim respeta los espacios tal cual, por eso se usó para los ejemplos de la comunicación.
 \begin{singlespace}\small
 \begin{verbatim}
 EMPACADO AUTOMATICO
@@ -521,6 +548,7 @@ Es la ventana con la que inicia la aplicación (el \texttt{JFrame}). En la parte
 
 \begin{figure}[H]
 	\centering
+	% Los bocetos son capturas del HTML que está en la carpeta doc/bocetos.
 	\includegraphics[width=0.95\textwidth]{gui_ventana1.png}
 	\caption{Boceto de la ventana principal.}
 \end{figure}
@@ -573,6 +601,7 @@ Como todo buen documento de ingeniería de software, se desarrolló un diagrama 
 
 \begin{figure}[H]
 	\centering
+	% El diagrama de casos de uso también pasó de tikz a imagen.
 	\includegraphics[width=\textwidth]{diagrama_caso_de_uso.png}
 	\caption{Diagrama general de casos de uso.}
 	\label{fig:cu}
@@ -591,6 +620,7 @@ El desarrollo del programa se construyó de la siguiente forma: primero, y a pet
 
 El proyecto se organizó en carpetas según la parte del sistema a la que pertenece cada archivo, de modo que el motor y la interfaz se puedan compilar y probar por separado:
 
+% Árbol de carpetas del proyecto, hecho a mano dentro de un verbatim.
 \begin{singlespace}\small
 \begin{verbatim}
 PackSong/
@@ -621,6 +651,7 @@ Se construyó así para mantener separados la documentación, el programa hecho 
 \subsection{Entorno de desarrollo}
 % ------------------------------------------------------------
 
+% Tabla de herramientas que se usaron para hacer el proyecto.
 \begin{table}[H]
 	\centering
 	\caption{Herramientas de desarrollo.}
@@ -650,6 +681,7 @@ Antes de programar, las restricciones R1 a R7 se expresaron en lógica de primer
 
 Los nombres que se utilizaron para escribir las reglas en cláusulas fueron los siguientes (tabla~\ref{tab:vocabulario}). Los predicados del código en Mercury usan los mismos nombres.
 
+% Tabla de vocabulario, los nombres tienen que coincidir con los del código en Mercury.
 \begin{table}[H]
 	\centering
 	\caption{Vocabulario de la formalización.}
@@ -710,6 +742,7 @@ Se fueron creando conforme al orden de las reglas, es decir, primero R1, R2, etc
 
 \subsubsection{Las restricciones en lógica de primer orden}
 
+% Las fórmulas van en align* para que queden alineadas y sin número, en letra chica para que quepan.
 {\small
 \begin{align*}
 &(\text{F1, R1}) && \forall C\,\big(\pr{alimento}(C) \rightarrow \pr{incomp}(\cte{limpieza}, C)\big)\\
@@ -788,6 +821,7 @@ Tiene un solo literal positivo, así que se escribe como una \textbf{regla}: $\p
 	\text{(7)}\quad & C_{10}:\ \cl{\neg\pr{incomp}(A,B),\ \pr{no\_juntas}(A,B)} \qquad C_{11}:\ \cl{\neg\pr{incomp}(B,A),\ \pr{no\_juntas}(A,B)}
 \end{align*}
 
+% Esta conversión fue la más larga, por eso va en letra chica para que quepa en la hoja.
 \paragraph{F5 (compatibilidad con una bolsa).} Fue la conversión más larga, porque usa casi todos los pasos.
 {\small
 \begin{align*}
@@ -861,6 +895,7 @@ $C_{22}$ y $C_{23}$ nunca se cumplen a la vez: si la bolsa acepta el producto se
 
 La tabla~\ref{tab:clausulas} relaciona cada cláusula con el código que la implementa.
 
+% Tabla que une cada cláusula con su código, otra que estuvo fea de hacer.
 \begin{table}[H]
 	\centering
 	\caption{Cláusulas obtenidas y su implementación.}
@@ -894,6 +929,7 @@ Para ver cómo se usan las cláusulas, se realizó un ejemplo en el que se utili
 \begin{figure}[H]
 	\centering
 	\begin{singlespace}
+	% Árbol de resolución hecho con tikz, los nodos se acomodan a mano con below left y below right.
 	\begin{tikzpicture}[font=\small,
 		meta/.style={draw, rounded corners, minimum height=0.8cm, text width=6.6cm, align=center},
 		fallo/.style={draw, dashed, rounded corners, text width=3.6cm, align=center},
@@ -920,6 +956,7 @@ La primera rama ($C_{10}$) busca $\pr{incomp}(\cte{frutas\_verduras}, \cte{limpi
 \subsection{Implementación del motor en Mercury}
 % ------------------------------------------------------------
 
+% Los \\ del final dejan espacio antes del diagrama de módulos.
 El motor se dividió en cuatro módulos (figura~\ref{fig:modulos}). Cada flecha indica que un módulo usa a otro. \\ \\
 
 \begin{figure}[H]
@@ -949,6 +986,7 @@ Se realizó así principalmente por temas de modularidad: de esta forma los dato
 
 \subsubsection{Módulo \texttt{tipos}}
 
+% El \\ separa el párrafo del código que viene abajo.
 Define los tipos de datos que usa todo el motor: categoría, fragilidad, producto, capacidad, bolsa, la consulta que llega desde Java y el veredicto del modo juego. Los nombres son los mismos que escribe la interfaz, así \texttt{io.read} convierte el texto recibido directamente en estos tipos. El tipo \texttt{consulta} indica qué se pide: \texttt{capacidad} para el empacado automático y \texttt{verificar} para el modo juego. \\
 
 \begin{lstlisting}
@@ -963,6 +1001,7 @@ Define los tipos de datos que usa todo el motor: categoría, fragilidad, product
 
 \subsubsection{Módulo \texttt{reglas}}
 
+% Igual aquí, el \\ es para que el código no quede pegado al párrafo.
 Contiene las reglas R1 a R7, con los mismos nombres de la tabla~\ref{tab:vocabulario}. Lo único que ofrece a los demás módulos es el predicado \texttt{verificar}, que revisa las reglas en orden y regresa \texttt{valido} o \texttt{invalido} con el motivo de la primera que no se cumple: \\
 
 \begin{lstlisting}
@@ -981,6 +1020,7 @@ no_juntas(A, B) :-
 
 \subsubsection{Módulo \texttt{empacador}}
 
+% Otro \\ para dejar aire entre el texto y el código.
 Hace el reparto, primero revisa que ningún producto pese más que la bolsa, después ordena los productos (los no frágiles primero y los frágiles al final, de mayor a menor peso) y coloca cada uno en la primera bolsa que lo acepte según \texttt{verificar}. Como usa el mismo \texttt{verificar} que el modo juego, ambos modos aplican exactamente las mismas reglas. \\
 
 \begin{lstlisting}
@@ -996,6 +1036,7 @@ colocar(Capacidad, Producto, [Contenido | Contenidos], Resultado) :-
 
 \subsubsection{Módulo \texttt{packsong}}
 
+% Y el último \\ de esta sección, mismo motivo.
 Es el módulo principal y contiene \texttt{main}. Lee la consulta con \texttt{io.read}, si es \texttt{capacidad}, lee los productos y llama al empacador, y si es \texttt{verificar}, llama directamente a \texttt{verificar}. La respuesta se escribe con \texttt{io.write}, seguida de un punto. \\
 
 \begin{lstlisting}
@@ -1006,6 +1047,7 @@ atender(verificar(Capacidad, Producto, Contenido), !IO) :-
 
 \subsubsection{Determinismo de los predicados}
 
+% Tabla de determinismo, resume lo que se explica en el marco teórico pero con nuestros predicados.
 \begin{table}[H]
 	\centering
 	\caption{Modos y determinismo de los predicados.}
@@ -1033,6 +1075,7 @@ Determinismo de predicados se refiere a como responden los predicados, para esto
 
 La interfaz se mantuvo sencilla: seis clases en un solo paquete (tabla~\ref{tab:clases}). Su trabajo es capturar los datos, enviarlos al motor y mostrar la respuesta, toda la lógica del problema está en Mercury.
 
+% Tabla con las seis clases de Java.
 \begin{table}[H]
 	\centering
 	\caption{Clases de la interfaz.}
@@ -1056,6 +1099,7 @@ Cuando el usuario presiona \emph{Empacar} o suelta un paquete, la ventana llama 
 
 Las figuras~\ref{fig:final-principal}, \ref{fig:final-resultado} y \ref{fig:final-juego} muestran las ventanas terminadas. La descripción completa de cada una está en el manual de usuario.
 
+% Capturas de la GUI terminada, se toman de la carpeta de imágenes del manual.
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.8\textwidth]{principal.png}
@@ -1078,6 +1122,7 @@ Las figuras~\ref{fig:final-principal}, \ref{fig:final-resultado} y \ref{fig:fina
 \end{figure}
 
 % ============================================================
+% Aquí van las conclusiones del equipo.
 \section{Conclusiones}
 % ============================================================
 
@@ -1099,6 +1144,7 @@ Las figuras~\ref{fig:final-principal}, \ref{fig:final-resultado} y \ref{fig:fina
 \end{enumerate}
 
 % ============================================================
+% Apéndice con el código de Mercury, se carga directo de los archivos .m para que siempre esté actualizado.
 \appendix
 \section{Código fuente del motor}
 % ============================================================

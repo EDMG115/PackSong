@@ -4,22 +4,27 @@
 % (doc/manual), dos pasadas para los índices.
 % ============================================================
 
+% Manual de usuario de PackSong, hay que compilarlo dos veces con pdfLaTeX para que salgan bien los índices.
 \documentclass[12pt,a4paper]{article}
 
 % ---------- Idioma y codificación ----------
+% Esto es para que LaTeX entienda los acentos y la ñ.
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[spanish,es-nodecimaldot,es-tabla]{babel}
 
 % ---------- Fuente Helvetica (para igualar Arial) ----------
 \usepackage{lmodern} % solo para la fuente monoespaciada
+% Este es el tipo de letra, Helvetica es la que más se parece a Arial.
 \usepackage{helvet}
 \renewcommand{\familydefault}{\sfdefault}
 
 % ---------- Página ----------
+% Márgenes de la hoja, iguales que en la documentación técnica.
 \usepackage[a4paper,left=2.5cm,right=2.5cm,bottom=2cm]{geometry}
 
 % ---------- Paquetes ----------
+% Paquetes para imágenes, tablas, listas y espaciado.
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{tabularx}
@@ -30,6 +35,7 @@
 \usepackage{caption}
 \usepackage{xcolor}
 
+% Carpetas donde se buscan las imágenes, incluye las de la documentación técnica y el icono de la app.
 \graphicspath{{img/}{../img/}{../tecnica/img/}{../../gui/recursos/packsong/}}
 
 % ---------- Títulos ----------
@@ -37,6 +43,7 @@
 \titleformat{\section}[block]
 {\centering\fontsize{14}{21}\selectfont\bfseries}
 {\thesection.}{0.5em}{\MakeUppercase}
+% Con esto cada título principal empieza en su propia hoja.
 \newcommand{\sectionbreak}{\clearpage}
 % Subtítulos: Arial 12 negritas
 \titleformat{\subsection}[block]
@@ -50,6 +57,7 @@
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
 
 % ---------- Comandos del manual ----------
+% Comandos propios para escribir menús, botones y teclas sin repetir el formato cada vez.
 \definecolor{carmesi}{HTML}{8E1B2E}
 % Opción de menú:  \menu{Archivo}{Nueva compra}
 \newcommand{\menu}[2]{\textbf{#1}\,$\triangleright$\,\textbf{#2}}
@@ -58,6 +66,7 @@
 % Tecla
 \newcommand{\tecla}[1]{\fbox{\footnotesize\texttt{#1}}}
 % Recuadro de nota
+% Recuadro rojo para las notas importantes.
 \newcommand{\nota}[1]{%
 	\par\smallskip\noindent
 	\fcolorbox{carmesi}{carmesi!6}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{%
@@ -66,6 +75,7 @@
 % ============================================================
 % VARIABLES DE LA PORTADA
 % ============================================================
+% La portada la hizo uno de los integrantes del equipo, es la misma que la de la documentación técnica.
 \newcommand{\Institucion}{TECNOLÓGICO NACIONAL DE MÉXICO}
 \newcommand{\Campus}{INSTITUTO TECNOLÓGICO DE CHIHUAHUA II}
 \newcommand{\Carrera}{INGENIERÍA EN SISTEMAS COMPUTACIONALES}
@@ -77,6 +87,7 @@
 \newcommand{\LogoTecNM}{PORTADA-Logo_tecnm.png}
 \newcommand{\LogoCampus}{PORTADA-Logo_TECII.png}
 
+% Tabla con los nombres y números de control del equipo.
 \newcommand{\Integrantes}{%
 	\renewcommand{\arraystretch}{1.55}%
 	\begin{tabular}{@{}l@{\hspace{0.3cm}}l@{}}
@@ -90,10 +101,12 @@
 
 % ============================================================
 \begin{document}
+% Para que las comillas dobles se vean normales y el español no las cambie.
 \shorthandoff{"}
 \pagenumbering{gobble} % sin número de página hasta la introducción
 
 % ---------- Portada ----------
+% Aquí empieza la portada, todo va centrado.
 \begin{center}
 	{\fontsize{19.5}{22}\selectfont\bfseries \Institucion\par}
 	\vspace{0.32cm}
@@ -127,12 +140,14 @@
 \end{center}
 
 % ---------- Cuerpo: Arial 12, interlineado 1.5 ----------
+% Interlineado de 1.5 para todo el manual.
 \setstretch{1.5}
 \setlength{\parskip}{6pt}
 \setlength{\parindent}{0pt}
 \setlength{\emergencystretch}{3em}
 \renewcommand{\arraystretch}{1.35}
 
+% Índice general, de figuras y de tablas, se llenan solos al compilar dos veces.
 \tableofcontents
 \listoffigures
 \listoftables
@@ -144,6 +159,7 @@
 \section{Introducción}
 % ============================================================
 
+% El icono a la izquierda y el texto a la derecha, son dos minipage lado a lado.
 \begin{minipage}{0.17\textwidth}
 	\includegraphics[width=\linewidth]{icono.png}
 \end{minipage}\hfill
@@ -164,6 +180,7 @@ PackSong ofrece dos formas de trabajar:
 \section{Requisitos}
 % ============================================================
 
+% Aquí agregamos la tabla de requisitos.
 \begin{table}[H]
 	\centering
 	\caption{Requisitos para instalar y usar PackSong.}
@@ -194,6 +211,7 @@ Mercury no genera código máquina directamente, lo que hace es traducir el prog
 	\item Descargar e instalar MSYS2 desde \texttt{https://www.msys2.org} en la carpeta propuesta, \texttt{C:\textbackslash msys64} (figura~\ref{fig:msys}).
 \end{enumerate}
 
+% Las capturas de la instalación las tomamos directo de las páginas oficiales.
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.9\textwidth]{pagina_instalacion_msys.png}
@@ -206,6 +224,7 @@ Mercury no genera código máquina directamente, lo que hace es traducir el prog
 	\item Instalar las herramientas con \texttt{pacman}:
 \end{enumerate}
 
+% Los comandos van en verbatim para que se puedan copiar tal cual.
 \begin{singlespace}\footnotesize
 \begin{verbatim}
 pacman -S --needed base-devel mingw-w64-ucrt-x86_64-gcc \
@@ -213,6 +232,7 @@ pacman -S --needed base-devel mingw-w64-ucrt-x86_64-gcc \
 \end{verbatim}
 \end{singlespace}
 
+% resume hace que la lista siga numerando después de una imagen o de un bloque de código.
 \begin{enumerate}[resume]
 	\item \textbf{Cerrar la terminal y abrir una nueva} antes de continuar, para que tome en cuenta el compilador recién instalado.
 	\item Comprobar que se usará el GCC correcto (figura~\ref{fig:gcc}):
@@ -264,6 +284,7 @@ cd mercury-srcdist-22.01.9
 \end{verbatim}
 \end{singlespace}
 
+% Tabla de las opciones de configure, es la parte más técnica del manual.
 \begin{table}[H]
 	\centering
 	\caption{Opciones de \texttt{configure}.}
@@ -368,6 +389,7 @@ La figura~\ref{fig:flujo-uso} resume cómo se relacionan las ventanas.
 
 \begin{figure}[H]
 	\centering
+	% Este diagrama antes estaba hecho en tikz, ahora es una imagen.
 	\includegraphics[width=0.9\textwidth]{ventanas_packsong.png}
 	\caption{Ventanas de PackSong.}
 	\label{fig:flujo-uso}
@@ -389,6 +411,7 @@ Es la ventana con la que inicia la aplicación. Se divide en cinco zonas (figura
 
 \begin{figure}[H]
 	\centering
+	% Las capturas de la GUI se tomaron con el programa ya funcionando.
 	\includegraphics[width=0.92\textwidth]{principal.png}
 	\caption{Ventana principal con la compra de ejemplo.}
 	\label{fig:principal}
@@ -405,6 +428,7 @@ Las opciones de los menús se muestran en la figura~\ref{fig:menus} y se describ
 	\label{fig:menus}
 \end{figure}
 
+% Tabla de menús, usa el comando menu que se definió arriba.
 \begin{table}[H]
 	\centering
 	\caption{Opciones de los menús.}
@@ -430,6 +454,7 @@ Las opciones de los menús se muestran en la figura~\ref{fig:menus} y se describ
 
 Los datos de cada producto se describen en la tabla~\ref{tab:campos}.
 
+% Tabla con los campos del formulario.
 \begin{table}[H]
 	\centering
 	\caption{Campos para capturar un producto.}
@@ -604,6 +629,7 @@ En el modo juego el usuario es el cerillito de Alsuper, o de su supermercado de 
 \end{enumerate}
 
 \begin{center}
+% Mensaje de ejemplo en rojo, tal como sale en el modo juego.
 \begin{minipage}{0.9\textwidth}
 \small\color{red!70!black}
 Incorrecto: «Manzanas» no puede ir en la Bolsa 1. R1: "Manzanas" (frutas y verduras) no puede ir con "Cloro 1 L" (limpieza); los productos de limpieza no van con alimentos.
@@ -643,6 +669,7 @@ Cuando ya no quedan paquetes, aparece un cuadro con los aciertos, los errores y 
 
 Estas son las reglas que aplica el motor, tanto en el empacado automático como en el modo juego (tablas~\ref{tab:reglas} y \ref{tab:compat}). También se pueden consultar con \menu{Ayuda}{Reglas de empacado}.
 
+% Tabla de reglas, la misma que en la documentación técnica.
 \begin{table}[H]
 	\centering
 	\caption{Reglas de empacado.}
@@ -662,6 +689,7 @@ Estas son las reglas que aplica el motor, tanto en el empacado automático como 
 	\end{singlespace}
 \end{table}
 
+% Esta tabla estuvo fea de hacer, hay que cuidar que cada Sí y No coincida con las reglas.
 \begin{table}[H]
 	\centering
 	\caption{Compatibilidad entre categorías.}
@@ -704,6 +732,7 @@ Cada término termina en punto. El archivo se guarda en la carpeta \texttt{mercu
 	\label{fig:compra-txt}
 \end{figure}
 
+% El \newpage manda el comando a la siguiente hoja para que no quede separado de su imagen.
 \newpage Para ejecutar la consulta desde la terminal:
 
 \begin{singlespace}\footnotesize
@@ -733,6 +762,7 @@ Los errores se muestran en un cuadro de mensaje con el título \emph{Error}. Los
 	\label{fig:error-motor}
 \end{figure}
 
+% Tabla de errores, la primera columna es más ancha para que quepan los mensajes completos.
 \begin{table}[H]
 	\centering
 	\caption{Mensajes de error.}
@@ -761,6 +791,7 @@ Los errores se muestran en un cuadro de mensaje con el título \emph{Error}. Los
 \section{Preguntas frecuentes}
 % ============================================================
 
+% Preguntas frecuentes en negritas y sin lista, para que se lean más ligero.
 \textbf{¿Por qué la leche quedó sola en una bolsa?} Por la regla R3: los fríos van en una bolsa aparte. Solo puede compartir bolsa con otros fríos.
 
 \textbf{¿Por qué los huevos quedaron con el pollo crudo?} Los huevos son abarrotes, y los abarrotes sí son compatibles con las carnes crudas. Como son frágiles, se meten al final y quedan encima.

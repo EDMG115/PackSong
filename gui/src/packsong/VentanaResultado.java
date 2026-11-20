@@ -13,15 +13,13 @@ import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 
-/**
+/*
  * Resultado del empacado automático: una columna por bolsa y una pestaña con
  * el texto exacto que se envió a Mercury y el que respondió.
  */
 class VentanaResultado extends JDialog {
 
-    /**
-     * @param conNuevaCompra si se muestra el botón "Nueva compra" (no en el modo juego)
-     */
+    // conNuevaCompra indica si se muestra el botón "Nueva compra"; en el modo juego no aparece.
     VentanaResultado(VentanaPrincipal principal, String titulo, List<List<Producto>> bolsas,
                      int pesoMax, int productosMax, boolean conNuevaCompra) {
         super(principal, titulo);
@@ -64,6 +62,7 @@ class VentanaResultado extends JDialog {
         setLocationRelativeTo(principal);
     }
 
+    // Área de texto de solo lectura con título, para la entrada y la salida de Mercury.
     private static JScrollPane areaTexto(String titulo, String texto) {
         JTextArea area = new JTextArea(texto);
         area.setEditable(false);

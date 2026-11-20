@@ -6,22 +6,23 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 
+/*
+ * Comunicación con el motor de Mercury (packsong.exe).
  * Mercury no tiene biblioteca gráfica, así que el motor es un programa de
- * consola, para cada consulta se ejecuta como proceso, se le escriben
+ * consola: para cada consulta se ejecuta como proceso, se le escriben
  * términos de Mercury por su entrada estándar y se lee su respuesta por la
  * salida estándar.
-*/
+ */
 class Motor {
 
-    // Ejecutable del motor, o null si no se encontró. 
+    // Ejecutable del motor, o null si no se encontró.
     static File ejecutable = buscar();
 
-    // Último texto enviado y recibido (se muestra en la ventana de resultado). 
+    // Último texto enviado y recibido, se muestra en la ventana de resultado.
     static String ultimaEntrada = "";
     static String ultimaSalida = "";
 
-    // Busca packsong.exe en la carpeta actual, en dist y en mercury. 
+    // Busca packsong.exe en la carpeta actual, en dist y en mercury.
     static File buscar() {
         String nombre = System.getProperty("os.name").toLowerCase().contains("win")
                 ? "packsong.exe" : "packsong";
@@ -34,9 +35,7 @@ class Motor {
         return null;
     }
 
-    
-    // Empacado automático. Envía la capacidad y un producto por línea
-    
+    // Empacado automático: envía la capacidad y un producto por línea, y regresa las bolsas.
     static List<List<Producto>> empacar(int pesoMax, int productosMax, List<Producto> productos)
             throws Exception {
         StringBuilder entrada = new StringBuilder();
@@ -52,8 +51,7 @@ class Motor {
         return bolsas;
     }
 
-    // Modo juego: pregunta si el producto puede ir encima de la bolsa.
-
+    // Modo juego: regresa null si el producto puede ir en la bolsa, o el motivo si no.
     static String verificar(int pesoMax, int productosMax, Producto producto, List<Producto> bolsa)
             throws Exception {
         StringBuilder lista = new StringBuilder();
@@ -69,7 +67,7 @@ class Motor {
         return (String) respuesta.args().get(0);              // invalido("motivo")
     }
 
-    // Ejecuta el motor con la entrada dada y devuelve los términos que contestó. 
+    // Ejecuta el motor con la entrada dada y regresa los términos que contestó.
     private static List<Object> consultar(String entrada) throws Exception {
         if (ejecutable == null) {
             throw new Exception("No se encontró el motor de Mercury (packsong.exe).\n"
@@ -100,7 +98,7 @@ class Motor {
         return terminos;
     }
 
-    // Convierte una lista de términos producto(x,x,x,x) en objetos Producto. 
+    // Convierte una lista de términos producto(...) en objetos Producto.
     private static List<Producto> productos(List<?> terminos) {
         List<Producto> lista = new ArrayList<>();
         for (Object o : terminos) {
@@ -113,13 +111,11 @@ class Motor {
         return lista;
     }
 
-    // ------------------------------------------------------------------
-
-
+    // Término de Mercury: un nombre con sus argumentos, que pueden ser términos, textos, números o listas.
     record Termino(String nombre, List<Object> args) {
     }
 
-    // Lector del texto recibido, basicamente traduce lo recibido para normalizarlo.
+    // Lee el texto que responde Mercury y lo convierte en términos.
     private static class Lector {
         private final String s;
         private int i;
@@ -128,6 +124,7 @@ class Motor {
             this.s = s;
         }
 
+        // Lee todos los términos, cada uno termina en punto.
         List<Object> leerTodos() {
             List<Object> terminos = new ArrayList<>();
             saltarEspacios();
@@ -140,6 +137,7 @@ class Motor {
             return terminos;
         }
 
+        // Lee un término: un texto, una lista, un número o un nombre con argumentos.
         private Object termino() {
             saltarEspacios();
             char c = s.charAt(i);
@@ -191,7 +189,7 @@ class Motor {
             return t;
         }
 
-        // Cadena entre comillas; resuelve \" \\ \n y los escapes numéricos \NNN\ y \xHH\. 
+        // Lee un texto entre comillas y resuelve los caracteres escapados.
         private String cadena() {
             i++;
             StringBuilder b = new StringBuilder();
@@ -217,12 +215,14 @@ class Motor {
             return b.toString();
         }
 
+        // Se salta espacios y saltos de línea.
         private void saltarEspacios() {
             while (i < s.length() && Character.isWhitespace(s.charAt(i))) {
                 i++;
             }
         }
 
+        // Revisa que siga el carácter esperado, si no, la respuesta está mal escrita.
         private void esperar(char c) {
             if (i >= s.length() || s.charAt(i) != c) {
                 throw new IllegalArgumentException("se esperaba " + c);

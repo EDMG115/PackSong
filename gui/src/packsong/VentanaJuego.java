@@ -19,9 +19,8 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.TransferHandler;
 
-/**
+/*
  * Modo juego: el usuario arrastra cada paquete a una bolsa.
- *
  * Al soltar un paquete, esta ventana no decide nada: le pregunta a Mercury
  * con una consulta verificar(...) si el movimiento cumple las reglas. Si es
  * válido el paquete se queda en la bolsa; si no, regresa a la lista y se
@@ -43,6 +42,7 @@ class VentanaJuego extends JFrame {
     private final JPanel panelBolsas = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
     private final JLabel mensaje = new JLabel(" ");
 
+    // Arma la ventana: marcador, paquetes, bolsas, mensaje y botones.
     VentanaJuego(VentanaPrincipal principal, List<Producto> compra, List<List<Producto>> solucion) {
         super("Modo juego — Empaca tú la compra");
         this.principal = principal;
@@ -86,7 +86,7 @@ class VentanaJuego extends JFrame {
         setLocationRelativeTo(principal);
     }
 
-    /** Todos los paquetes vuelven a la lista y no hay bolsas. */
+    // Todos los paquetes vuelven a la lista y se quitan las bolsas.
     void reiniciar() {
         pendientes.clear();
         pendientes.addAll(compra);
@@ -97,7 +97,7 @@ class VentanaJuego extends JFrame {
         dibujar();
     }
 
-    /** Vuelve a construir paquetes y bolsas a partir del estado del juego. */
+    // Vuelve a dibujar paquetes, bolsas y marcador según el estado del juego.
     private void dibujar() {
         panelPaquetes.removeAll();
         for (int i = 0; i < pendientes.size(); i++) {
@@ -118,10 +118,7 @@ class VentanaJuego extends JFrame {
         repaint();
     }
 
-    /**
-     * Paquete arrastrable. Al arrastrarlo se transfiere su "name", que es la
-     * posición del producto en la lista de pendientes.
-     */
+    // Paquete que se puede arrastrar; al soltarlo envía su posición en la lista de pendientes.
     private JLabel crearPaquete(Producto p, int indice) {
         JLabel paquete = new JLabel("<html><center><b>" + p.nombre() + "</b><br>" + p.categoria()
                 + " · " + p.peso() + " g" + (p.fragil() ? "<br><font color='red'>FRÁGIL</font>" : "")
@@ -145,10 +142,7 @@ class VentanaJuego extends JFrame {
         return paquete;
     }
 
-    /**
-     * Hace que una bolsa acepte paquetes soltados encima (indiceBolsa -1 = bolsa
-     * nueva).
-     */
+    // Hace que la bolsa acepte paquetes soltados encima; el índice -1 es la bolsa nueva.
     private PanelBolsa crearDestino(PanelBolsa bolsa, int indiceBolsa) {
         bolsa.setTransferHandler(new TransferHandler() {
             @Override
@@ -171,7 +165,7 @@ class VentanaJuego extends JFrame {
         return bolsa;
     }
 
-    /** El usuario soltó el paquete {@code indicePaquete} sobre una bolsa. */
+    // Se llama al soltar un paquete en una bolsa y le pregunta a Mercury si el movimiento es válido.
     void soltar(int indicePaquete, int indiceBolsa) {
         Producto producto = pendientes.get(indicePaquete);
         List<Producto> contenido = indiceBolsa < 0 ? List.of() : bolsas.get(indiceBolsa);
@@ -210,7 +204,7 @@ class VentanaJuego extends JFrame {
         }
     }
 
-    /** Muestra el empacado automático de la misma compra. */
+    // Muestra el empacado automático de la misma compra.
     void verSolucion() {
         try {
             List<List<Producto>> solucion = Motor.empacar(principal.pesoMax, principal.productosMax, compra);
@@ -221,6 +215,7 @@ class VentanaJuego extends JFrame {
         }
     }
 
+    // Muestra un texto en el área de mensajes con el color indicado.
     private void mostrar(String texto, Color color) {
         mensaje.setText("<html>" + texto + "</html>");
         mensaje.setForeground(color);
